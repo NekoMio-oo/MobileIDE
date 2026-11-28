@@ -8,6 +8,7 @@
 - Compose BOM 2024.10.01 · compileSdk 35 · **targetSdk 28（刻意）** · minSdk 26 · JVM target 17
 - targetSdk 28 的原因：targetSdk≥29 的 SELinux W^X 禁止 execve app 私有目录，PRoot/Debian 本地运行依赖该能力；应用只走 GitHub 分发，不上 Play。lint 已禁用 ExpiredTargetSdkVersion。
 - Room 2.6.1（runtime/ktx/compiler），schema 导出到 `app/schemas`
+- 版本：`versionCode 1` / `versionName 1.0.0`（第十二阶段发布版）。Release 签名读环境变量 `MOBILEIDE_KEYSTORE_FILE/PASSWORD`、`MOBILEIDE_KEY_ALIAS/KEY_PASSWORD`，或未跟踪的 `keystore.properties`；密钥在仓库外 `~/.mobileide/mobileide-release.jks`，绝不入库。
 - Sora Editor 0.23.5（editor + language-java）。**不要升 0.23.6**：它用 Kotlin 2.1.21 编译，与项目 Kotlin 2.0.21 元数据不兼容。
 - 依赖为适配 compileSdk 35 的保守组合；lint 提示的更高版本需要 compileSdk 36，先别动。
 - 归档/运行时：`org.tukaani:xz:1.10` + `org.apache.commons:commons-compress:1.26.2`（解 tar.xz/.deb/zip）。
@@ -23,10 +24,11 @@ LD_PRELOAD=/tmp/shim3.so \
 `LD_PRELOAD` 仅用于绕过本机沙箱对 `utimes` 的 EPERM，不是项目依赖；CI 上不需要。
 `local.properties` 指向 `~/tools/android-sdk`，不入库。
 `org.gradle.caching=false`：资源目录改名后曾复用过期产物导致 aapt 报资源缺失。
-单测：`./gradlew :app:testDebugUnitTest`（当前 237 个 JVM 测试）。
+单测：`./gradlew :app:testDebugUnitTest`（当前 307 个 JVM 测试）。
 
 ## 代码结构约定
-- 分层：`data/local|repository`、`domain/model|repository|template|validation`、`core/filesystem`、`core/storage`、`feature/*`、`navigation`、`di/AppContainer`（手写 DI，未引 Hilt）。
+- 分层：`data/{local,repository,build,runtime,terminal,lsp,git,editor}`、`domain/{model,repository,template,validation,build,runtime,terminal,lsp,git,editor}`、`core/{filesystem,storage,process,designsystem,ui,util}`、`feature/*`、`navigation`、`di/AppContainer`（手写 DI，未引 Hilt）。
+- 导航：顶层 `HOME / PROJECTS / GIT / SETTINGS`；项目内路由 `workspace/{projectId}?dir=`、`editor/{projectId}?path=`、`build/{projectId}`、`build/{projectId}/config`、`terminal/{projectId}`、`git/{projectId}`，另有 `runtimes`、`lsp`、`create_project`。
 - 存储已彻底移除 SAF：统一 `NativeFileSystem`（绝对路径），只允许共享存储根（primary + 可移动卷），拒绝 `..`、`/Android/data`、`/Android/obb`；禁止 `content://`、DocumentFile、ContentResolver 读项目文件。
 - 项目根目录固定 `/storage/emulated/0/AndroidProjects`，`ProjectRootStore.ensureRoot()` 在获得权限后创建；权限用 `MANAGE_EXTERNAL_STORAGE`（API 30+），26–29 用 `WRITE_EXTERNAL_STORAGE` + `requestLegacyExternalStorage`。
 - 数据库 `ProjectEntity.path` 存绝对路径（可空）；旧 SAF 记录迁移后 `path = NULL`、`legacyUri` 保留，用应用内文件夹选择器重新定位；移除记录不删磁盘文件。
@@ -73,4 +75,6 @@ LD_PRELOAD=/tmp/shim3.so \
 - Sora 集成：`LspLanguage` 用函数形式实现 `Language`（Kotlin 不能用属性覆写这些 Java getter）。补全顺序：① 先调 delegate 的 `requireAutoComplete`（内置词法补全，无服务器也能用，C 文件在 LSP 之前就有）→ ② 同步读取 prefix 与**当前全文**（ContentReference 在下次请求/文本变化后失效）→ ③ 交给 `LspCompletionSource` 异步请求，结果回来后先 `content.validateAccess()` 守卫再发布。`CompletionPublisher` 在 0.23.5 天然支持异步/多次 `updateList`，取消后 `addItems` 会抛 `CompletionCancelledException`，必须包 runCatching。**不要阻塞 Sora 的补全线程**：服务器冷启动首次响应要数秒。诊断用 `DiagnosticRegion` 字符偏移；格式化用 `Content.beginBatchEdit` 合并撤销。菜单项只在会话 READY 时出现。
 - 补全链路（真机排查结论）：① clangd 14 不认 `--clangd-indexing-threads`，启动即退出；② 旧实现 `runBlocking` + 1.5s 超时 + 每键一个请求，PRoot 里的服务器根本来不及回；③ 补全请求先于 300ms 防抖的 didChange 发出，服务器拿旧文本在新位置算补全 → `LspRepository.completion` 现在带 `text`，`LspSessionManager.completion` 先 `changeDocument` 再请求；④ `LatestRequestRunner`（150ms 防抖 + 最新请求优先 + 12s 硬上限）限制并发；会话层超时 8s，会话 READY 后对前 2 个文档发一次预热补全（45s 上限，结果丢弃），把首次索引开销挪到用户读文件时。
 - 文档同步：全部全文同步，版本号只增；编辑器侧 300ms 防抖；切标签前先 flush 当前文本；离开编辑器 `closeProject`（只关文档，服务器走空闲回收），删除项目 `stopProject`。
-- 未实现：Tree-sitter、Git、重命名/CodeAction/SignatureHelp/折叠、每项目 LSP 配置文件。
+- 未实现：Tree-sitter、重命名/CodeAction/SignatureHelp/折叠、每项目 LSP 配置文件、npm 安装通道、HTML/CSS 预览、Kotlin 工具链、Go/Rust/Kotlin/JS/TS/HTML/CSS 的 LSP、UI 自动化测试（androidTest）。
+- Git（第十一阶段，已完成）：`domain/git` + `data/git` + `feature/git`，共约 9.3k 行。`GitRepository` 是唯一入口，UI 不碰进程；实际执行 **PRoot 内 Debian 的 `/usr/bin/git`**（`ProotGitRunner`，不用 ProcessExecutor，因为要同时处理 NUL 分隔 porcelain 与 `\r` 进度），只把项目目录 bind 到 `/workspace`（`-c safe.directory=/workspace`、`core.fileMode=false`），`GIT_TERMINAL_PROMPT=0` + `GIT_ASKPASS`/`SSH_ASKPASS` 走 `/opt/mobileide/git/askpass.sh`，SSH 用 `/root/.ssh/mobileide/id_ed25519`。功能：init/status/stage/unstage/discard/commit/history/commit detail+diff/branch（只 `-d` 不 `-f`）/remote/fetch/pull（仅 fast-forward）/push（永不 force）/identity/HTTPS 凭据/SSH key 生成导入/.gitignore 模板。凭据：`AndroidKeystoreCredentialCrypto`（AES/GCM 256，KeyStore 内不可导出密钥）+ `GitCredentialStore`（Properties，原子替换，解密失败自动清条目，不写日志）。UI：`feature/git` 五个 tab（概览/变更/历史/分支/远程）+ Diff/提交详情/Ignore 对话框；文件管理器显示 Git 状态点。
+- 测试与发布（第十二阶段，已完成）：307 个 JVM 测试（47 个测试类）、lint 0 error / 13 warning、`assembleDebug` 14 MB、`assembleRelease` 9.2 MB、`bundleRelease` 8.7 MB；Release 签名走环境变量 `MOBILEIDE_KEYSTORE_FILE/PASSWORD`、`MOBILEIDE_KEY_ALIAS/KEY_PASSWORD` 或未跟踪的 `keystore.properties`，密钥在仓库外 `~/.mobileide/mobileide-release.jks`。`dist/` 被 gitignore（APK/AAB 不入库）。文档：README/BUILD/INSTALL/RELEASE/CHANGELOG + `docs/{KNOWN_ISSUES,TESTING_REPORT,PERMISSIONS,THIRD_PARTY_LICENSES}.md`。**仍未真机验证**：安装启动、PRoot、终端、LSP、Git 网络、Keystore、UI 视觉；无 LICENSE 文件；未开 R8。
