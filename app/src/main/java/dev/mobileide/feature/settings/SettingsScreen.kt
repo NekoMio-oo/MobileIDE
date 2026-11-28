@@ -43,6 +43,7 @@ import dev.mobileide.R
 import dev.mobileide.core.designsystem.component.ScreenHeader
 import dev.mobileide.core.designsystem.theme.MobileIdeDimens
 import dev.mobileide.core.designsystem.theme.MobileIdeSpacing
+import dev.mobileide.core.settings.AppLanguage
 import dev.mobileide.core.settings.AppSettings
 import dev.mobileide.core.settings.AppTheme
 import dev.mobileide.core.ui.rememberStoragePermissionState
@@ -62,6 +63,12 @@ fun SettingsScreen(
     val permission = rememberStoragePermissionState(container.allFilesAccess)
     val rootPath = remember { container.projectRootStore.rootPath() }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    val appVersion = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty()
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
@@ -83,6 +90,14 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
+            Spacer(Modifier.height(MobileIdeSpacing.sm))
+
+            SettingsEntry(
+                title = stringResource(R.string.settings_language),
+                subtitle = languageLabel(settings.language),
+                onClick = { showLanguageDialog = true }
+            )
+
             Spacer(Modifier.height(MobileIdeSpacing.sm))
 
             SettingsEntry(
@@ -247,7 +262,55 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.height(MobileIdeSpacing.xl))
+
+            Text(
+                text = stringResource(R.string.settings_about),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(MobileIdeSpacing.sm))
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    InfoLine(
+                        label = stringResource(R.string.settings_version),
+                        value = appVersion
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    InfoLine(
+                        label = stringResource(R.string.settings_source),
+                        value = "github.com/NekoMio-oo/MobileIDE"
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.settings_licenses_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(MobileIdeSpacing.xl))
         }
+    }
+
+    if (showLanguageDialog) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = AppLanguage.entries,
+            selected = settings.language,
+            label = { languageLabel(it) },
+            onSelect = { language ->
+                container.appSettingsStore.setLanguage(language)
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false }
+        )
     }
 
     if (showThemeDialog) {
@@ -385,6 +448,71 @@ private fun ThemeDialog(
         }
     )
 }
+
+@Composable
+private fun InfoLine(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(96.dp)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(option) }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = selected == option,
+                            onClick = { onSelect(option) }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(text = label(option), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun languageLabel(language: AppLanguage): String = stringResource(
+    when (language) {
+        AppLanguage.ENGLISH -> R.string.language_english
+        AppLanguage.CHINESE -> R.string.language_chinese
+    }
+)
 
 @Composable
 private fun themeLabel(theme: AppTheme): String = stringResource(

@@ -1,0 +1,771 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">MobileIDE</string>
+
+    <string name="nav_home">首页</string>
+    <string name="nav_projects">项目</string>
+    <string name="nav_git">Git</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="home_welcome_title">欢迎使用 MobileIDE</string>
+    <string name="home_welcome_subtitle">随时随地的开发工作区。</string>
+
+    <string name="home_new_project_title">新建项目</string>
+    <string name="home_new_project_description">创建一个新项目</string>
+    <string name="home_open_project_title">打开项目</string>
+    <string name="home_open_project_description">打开已有项目</string>
+
+    <string name="home_recent_title">最近项目</string>
+    <string name="action_view_all">查看全部</string>
+    <string name="home_recent_empty_title">暂无最近项目</string>
+    <string name="home_recent_empty_description">新建或打开一个项目即可开始。</string>
+
+    <string name="action_more">更多操作</string>
+    <string name="action_open">打开</string>
+    <string name="action_copy_location">复制路径</string>
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+
+    <string name="projects_title">项目</string>
+    <plurals name="projects_count">
+        <item quantity="other">%1$d 个项目</item>
+    </plurals>
+    <string name="projects_empty_title">还没有项目</string>
+    <string name="projects_empty_description">新建或打开一个项目即可开始。</string>
+    <string name="projects_search_empty_title">没有匹配的项目</string>
+    <string name="projects_search_empty_description">换个名称或位置试试。</string>
+    <string name="projects_load_error">无法加载项目列表。</string>
+    <string name="home_load_error">无法加载最近项目。</string>
+    <string name="project_search_placeholder">搜索项目</string>
+
+    <string name="project_menu_rename">重命名</string>
+    <string name="project_menu_remove">从 MobileIDE 移除</string>
+    <string name="project_menu_delete_files">删除项目文件</string>
+
+    <string name="git_title">Git</string>
+    <string name="git_landing_subtitle">选择一个项目来管理它的仓库。</string>
+    <string name="git_landing_empty_title">还没有项目</string>
+    <string name="git_landing_empty_description">请先新建或打开项目，再使用 Git。</string>
+    <string name="git_landing_load_error_title">无法加载项目</string>
+    <string name="git_landing_load_error_description">请返回项目页重试。</string>
+    <string name="git_badge">Git</string>
+    <string name="git_refresh">刷新</string>
+    <string name="git_retry">重试</string>
+    <string name="git_cancel">取消</string>
+    <string name="git_dismiss">忽略</string>
+    <string name="git_linux_required_title">需要 Linux 环境</string>
+    <string name="git_linux_required_message">Git 运行在 Debian 环境中，请先在「运行时」中安装。</string>
+    <string name="git_open_runtimes">打开运行时</string>
+    <string name="git_missing_title">Git 未安装</string>
+    <string name="git_missing_message">请在 Debian 环境中安装 Git 以管理此项目。</string>
+    <string name="git_install">安装 Git</string>
+    <string name="git_install_title">安装 Git？</string>
+    <string name="git_install_message">将在 Debian 环境中安装 git、openssh-client 与 CA 证书（约 50 MB）。安装过程中请保持应用打开。</string>
+    <string name="git_not_repo_title">不是 Git 仓库</string>
+    <string name="git_not_repo_message">此项目文件夹还没有仓库。初始化后即可追踪变更。</string>
+    <string name="git_init">初始化仓库</string>
+    <string name="git_init_title">初始化 Git 仓库</string>
+    <string name="git_init_message">在此项目文件夹中创建新仓库。已有文件不会被修改。</string>
+    <string name="git_init_branch_label">初始分支</string>
+    <string name="git_init_confirm">初始化</string>
+    <string name="git_repository_card_title">仓库</string>
+    <string name="git_changes_card_title">变更</string>
+    <string name="git_branch">分支</string>
+    <string name="git_head">HEAD</string>
+    <string name="git_upstream">上游分支</string>
+    <string name="git_ahead_behind">领先 / 落后</string>
+    <string name="git_ahead_behind_value">领先 %1$d，落后 %2$d</string>
+    <string name="git_working_tree">工作区</string>
+    <string name="git_no_commits">还没有提交</string>
+    <string name="git_detached">分离的 HEAD</string>
+    <string name="git_clean">工作区干净</string>
+    <string name="git_repository_root">仓库根目录</string>
+    <string name="git_git_dir">Git 目录</string>
+    <string name="git_git_version">Git 版本</string>
+    <string name="git_not_available">—</string>
+    <string name="git_changes_truncated">变更列表已截断。可在 .gitignore 中添加规则来减少数量。</string>
+
+    <string name="git_section_staged">已暂存</string>
+    <string name="git_section_unstaged">变更</string>
+    <string name="git_section_untracked">未跟踪</string>
+    <string name="git_section_conflicted">冲突</string>
+    <string name="git_section_count">%1$s（%2$d）</string>
+    <string name="git_conflict_warning">请先解决冲突文件，再全部暂存或全部丢弃。</string>
+    <string name="git_stage">暂存</string>
+    <string name="git_unstage">取消暂存</string>
+    <string name="git_stage_all">全部暂存</string>
+    <string name="git_unstage_all">全部取消暂存</string>
+    <string name="git_discard">丢弃</string>
+    <string name="git_delete">删除</string>
+    <string name="git_discard_title">丢弃变更？</string>
+    <string name="git_discard_message">将 %1$s 的未暂存变更还原？此操作无法撤销。</string>
+    <string name="git_discard_untracked_title">删除未跟踪文件？</string>
+    <string name="git_discard_untracked_message">永久删除 %1$s？此操作无法撤销。</string>
+    <string name="git_discard_confirm">丢弃</string>
+    <string name="git_delete_confirm">删除</string>
+    <string name="git_diff_staged_mode">已暂存 · 索引与 HEAD 对比</string>
+    <string name="git_diff_worktree_mode">工作区 · 工作区与索引对比</string>
+    <string name="git_diff_stats">+%1$d  −%2$d</string>
+    <string name="git_diff_empty_title">没有差异</string>
+    <string name="git_diff_empty_description">此文件没有可显示的内容。</string>
+    <string name="git_diff_binary_title">二进制文件</string>
+    <string name="git_diff_binary_description">二进制变更不会以文本形式显示。</string>
+    <string name="git_diff_too_large_title">文件过大</string>
+    <string name="git_diff_too_large_description">此文件超过 2 MB 的预览上限。</string>
+    <string name="git_diff_truncated">Diff 已在显示上限处截断。</string>
+    <string name="git_tab_overview">概览</string>
+    <string name="git_tab_changes">变更</string>
+    <string name="git_tab_history">历史</string>
+    <string name="git_tab_branches">分支</string>
+    <string name="git_branches_local">本地分支</string>
+    <string name="git_branches_remote">远程分支</string>
+    <string name="git_branch_current">当前</string>
+    <string name="git_branch_new">新建分支</string>
+    <string name="git_branch_create_title">创建分支</string>
+    <string name="git_branch_name_label">分支名</string>
+    <string name="git_branch_start_label">起点（可选）</string>
+    <string name="git_branch_create_confirm">创建</string>
+    <string name="git_branch_switch">切换</string>
+    <string name="git_branch_delete">删除</string>
+    <string name="git_branch_delete_title">删除分支？</string>
+    <string name="git_branch_delete_message">删除 %1$s？只能删除已完全合并的分支。</string>
+    <string name="git_branch_track">创建本地分支</string>
+    <string name="git_branch_track_title">创建本地分支</string>
+    <string name="git_branch_track_message">基于 %1$s 创建本地分支。</string>
+    <string name="git_branch_track_name_label">本地分支名</string>
+    <string name="git_branch_empty_title">没有分支</string>
+    <string name="git_branch_empty_description">创建一个分支即可开始。</string>
+    <string name="git_branch_remote_empty">没有远程分支。请先添加远程并执行 fetch。</string>
+    <string name="git_branch_upstream">上游 %1$s</string>
+    <string name="git_branch_ahead_behind">领先 %1$d，落后 %2$d</string>
+    <string name="git_branch_gone">上游已删除</string>
+    <string name="git_tab_remotes">远程</string>
+    <string name="git_remotes_title">远程仓库</string>
+    <string name="git_remote_add">添加远程</string>
+    <string name="git_remote_add_title">添加远程</string>
+    <string name="git_remote_name_label">远程名称</string>
+    <string name="git_remote_url_label">远程 URL</string>
+    <string name="git_remote_url_hint">HTTPS 或 SSH 地址。URL 中的凭据会转入安全存储。</string>
+    <string name="git_remote_add_confirm">添加</string>
+    <string name="git_remote_save">保存</string>
+    <string name="git_remote_edit_title">修改远程 URL</string>
+    <string name="git_remote_edit">修改 URL</string>
+    <string name="git_remote_delete">移除</string>
+    <string name="git_remote_delete_title">移除远程？</string>
+    <string name="git_remote_delete_message">移除远程 %1$s？配置会被删除，已保存的凭据会保留。</string>
+    <string name="git_remote_empty_title">没有远程</string>
+    <string name="git_remote_empty_description">添加远程后即可 fetch、pull 与 push。</string>
+    <string name="git_remote_https">HTTPS</string>
+    <string name="git_remote_ssh">SSH</string>
+    <string name="git_remote_other">其他</string>
+    <string name="git_remote_fetch">Fetch</string>
+    <string name="git_remote_pull">Pull</string>
+    <string name="git_remote_push">Push</string>
+    <string name="git_remote_credential">凭据</string>
+    <string name="git_remote_credential_saved">HTTPS 凭据已保存</string>
+    <string name="git_remote_credential_saved_user">已为 %1$s 保存 HTTPS 凭据</string>
+    <string name="git_remote_credential_missing">没有 HTTPS 凭据</string>
+    <string name="git_remote_ssh_ready">SSH 密钥已就绪</string>
+    <string name="git_remote_ssh_missing">没有 SSH 密钥</string>
+    <string name="git_remote_ssh_key">SSH 密钥</string>
+    <string name="git_identity_title">Git 身份</string>
+    <string name="git_identity_name">名称</string>
+    <string name="git_identity_email">邮箱</string>
+    <string name="git_identity_not_set">尚未设置。提交前请先填写名称与邮箱。</string>
+    <string name="git_identity_edit">编辑身份</string>
+    <string name="git_identity_save">保存</string>
+    <string name="git_ssh_title">SSH 密钥</string>
+    <string name="git_ssh_manage">管理</string>
+    <string name="git_ssh_status_ready">密钥已就绪</string>
+    <string name="git_ssh_status_missing">没有 SSH 密钥</string>
+    <string name="git_ssh_passphrase_protected">已设置口令</string>
+    <string name="git_ssh_no_passphrase">无口令（自动生成的密钥）</string>
+    <string name="git_ssh_copy_public">复制公钥</string>
+    <string name="git_ssh_private_path">私钥：%1$s</string>
+    <string name="git_ssh_security_note">私钥保存在应用私有存储中，不会被备份或导出。请为设备设置锁屏密码。</string>
+    <string name="git_ssh_generate">生成</string>
+    <string name="git_ssh_generate_title">生成 SSH 密钥？</string>
+    <string name="git_ssh_generate_message">将生成一个无口令的 ed25519 密钥。请把公钥添加到你的 Git 托管平台，并为设备设置锁屏密码。</string>
+    <string name="git_ssh_import">导入</string>
+    <string name="git_ssh_import_title">导入 SSH 密钥</string>
+    <string name="git_ssh_private_label">私钥</string>
+    <string name="git_ssh_public_label">公钥（可选）</string>
+    <string name="git_ssh_passphrase_label">口令（可选）</string>
+    <string name="git_ssh_delete">删除</string>
+    <string name="git_ssh_delete_title">删除 SSH 密钥？</string>
+    <string name="git_ssh_delete_message">将从应用私有存储中删除公钥与私钥。</string>
+    <string name="git_credential_title">HTTPS 凭据</string>
+    <string name="git_credential_host">主机：%1$s</string>
+    <string name="git_credential_username">用户名</string>
+    <string name="git_credential_token">令牌</string>
+    <string name="git_credential_token_hint">输入新令牌以替换已保存的令牌</string>
+    <string name="git_credential_security">令牌使用 Android Keystore 加密，绝不会写入仓库或日志。</string>
+    <string name="git_credential_clear">清除已保存的凭据</string>
+    <string name="git_credential_save">保存</string>
+    <string name="git_gitignore_title">.gitignore</string>
+    <string name="git_gitignore_description">控制 Git 忽略哪些文件。</string>
+    <string name="git_gitignore_open">打开</string>
+    <string name="git_gitignore_template">模板</string>
+    <string name="git_gitignore_note">模板会追加到现有内容后，已有条目不会被自动替换。</string>
+    <string name="git_gitignore_save">保存</string>
+    <string name="git_gitignore_existing">正在编辑已有的 .gitignore。</string>
+    <string name="git_gitignore_new">将创建新的 .gitignore。</string>
+    <string name="git_open_file">打开文件</string>
+    <string name="git_history_search_hint">搜索提交</string>
+    <string name="git_history_empty_title">没有提交</string>
+    <string name="git_history_empty_description">第一次提交后会显示在这里。</string>
+    <string name="git_history_no_matches_title">没有匹配的提交</string>
+    <string name="git_history_no_matches_description">换个提交信息、作者或哈希试试。</string>
+    <string name="git_history_truncated">仅显示最近的提交。</string>
+    <string name="git_commit_card_title">提交</string>
+    <string name="git_commit_message_label">提交信息</string>
+    <string name="git_commit_no_staged">请先暂存至少一个文件再提交。</string>
+    <string name="git_commit_action">提交</string>
+    <string name="git_commit_detail_author">作者</string>
+    <string name="git_commit_detail_date">日期</string>
+    <string name="git_commit_detail_refs">引用</string>
+    <string name="git_commit_detail_branches">分支</string>
+    <string name="git_commit_detail_parents">父提交</string>
+    <string name="git_commit_detail_root">根提交</string>
+    <string name="git_commit_detail_merge">合并提交 · 与第一个父提交对比</string>
+    <string name="git_commit_detail_message">信息</string>
+    <string name="git_commit_detail_files_count">文件（%1$d）</string>
+    <string name="git_commit_detail_no_files">没有文件变更。</string>
+    <string name="git_commit_detail_truncated">文件列表已截断。</string>
+    <string name="git_diff_commit_mode">提交 %1$s</string>
+    <string name="git_error_title">Git 错误</string>
+    <string name="git_error_unknown">Git 操作失败。</string>
+    <string name="git_change_modified">已修改</string>
+    <string name="git_change_added">已添加</string>
+    <string name="git_change_deleted">已删除</string>
+    <string name="git_change_renamed">已重命名</string>
+    <string name="git_change_copied">已复制</string>
+    <string name="git_change_type_changed">类型变更</string>
+    <string name="git_change_untracked">未跟踪</string>
+    <string name="git_change_conflicted">冲突</string>
+    <string name="git_change_unknown">已变更</string>
+    <plurals name="git_changes">
+        <item quantity="other">%1$d 个文件变更</item>
+    </plurals>
+    <plurals name="git_commit_staged">
+        <item quantity="other">%1$d 个文件已暂存</item>
+    </plurals>
+    <plurals name="git_more_changes">
+        <item quantity="other">…还有 %1$d 个变更</item>
+    </plurals>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_description">外观、语言与工具链偏好。</string>
+    <string name="settings_general">通用</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_theme_dialog_title">主题</string>
+
+    <string name="placeholder_badge">后续版本提供</string>
+
+    <string name="message_location_copied">路径已复制到剪贴板</string>
+    <string name="message_project_removed">已从 MobileIDE 移除 %1$s</string>
+    <string name="message_project_deleted">已从设备删除 %1$s</string>
+    <string name="message_project_renamed">已重命名为 %1$s</string>
+
+    <string name="create_project_title">新建项目</string>
+    <string name="create_project_subtitle">填写项目名称、选择语言，MobileIDE 会在 AndroidProjects 中创建它。</string>
+    <string name="create_project_name_label">项目名称</string>
+    <string name="create_project_name_placeholder">my-project</string>
+    <string name="create_project_type_label">项目类型</string>
+    <string name="create_project_submit">创建项目</string>
+    <string name="create_project_success_title">项目已创建</string>
+    <string name="create_project_success_message">%1$s 已创建在 %2$s。</string>
+    <string name="create_project_open">打开项目</string>
+    <string name="create_project_done">完成</string>
+    <string name="create_error_permission">MobileIDE 没有该文件夹的写入权限。</string>
+    <string name="create_error_duplicate">该位置已存在同名文件夹。</string>
+    <string name="create_error_io">无法创建项目。请检查文件夹后重试。</string>
+    <string name="create_project_error_detail">详情：%1$s</string>
+
+    <string name="name_error_empty">请输入项目名称。</string>
+    <string name="name_error_too_long">最多 64 个字符。</string>
+    <string name="name_error_invalid">请避免这些字符：/ \ : * ? " &lt; &gt; |</string>
+    <string name="name_error_reserved">以点开头的名称不可用。</string>
+
+    <string name="rename_title">重命名项目</string>
+    <string name="rename_folder_hint">若 MobileIDE 有权限，磁盘上的文件夹也会一起重命名。</string>
+    <string name="rename_confirm">重命名</string>
+    <string name="rename_error">无法重命名该项目。</string>
+
+    <string name="remove_title">移除项目？</string>
+    <string name="remove_message">%1$s 将从 MobileIDE 中移除，磁盘上的文件不受影响。</string>
+    <string name="remove_confirm">移除</string>
+    <string name="remove_error">无法移除该项目。</string>
+
+    <string name="delete_files_confirm_title">永久删除文件？</string>
+    <string name="delete_files_confirm_message">%1$s 中的所有文件都将从设备上删除。</string>
+    <string name="delete_files_confirm">删除</string>
+    <string name="delete_files_error">无法删除项目文件。</string>
+
+    <string name="access_error_title">项目不可用</string>
+    <string name="access_error_message">MobileIDE 已无法打开 %1$s。文件夹可能已移动，或权限已被收回。</string>
+    <string name="access_error_remove">从 MobileIDE 移除</string>
+
+    <string name="open_error_permission">MobileIDE 未能获得该文件夹的权限。</string>
+    <string name="open_error_io">无法打开该文件夹。</string>
+    <string name="workspace_retry">重试</string>
+
+    <string name="explorer_subtitle_root">项目根目录</string>
+    <string name="explorer_up">上一级</string>
+    <string name="explorer_search">搜索文件</string>
+    <string name="explorer_close_search">关闭搜索</string>
+    <string name="explorer_clear_search">清除搜索</string>
+    <string name="explorer_search_hint">搜索文件名</string>
+    <string name="explorer_search_filter_label">类型：%1$s</string>
+    <string name="explorer_search_scanning">正在搜索…</string>
+    <string name="explorer_search_empty_title">没有匹配的文件</string>
+    <string name="explorer_search_empty_description">换个名称或文件类型试试。</string>
+    <string name="explorer_search_prompt_title">搜索此项目</string>
+    <string name="explorer_search_prompt_description">输入文件名的一部分即可搜索所有文件夹。</string>
+    <plurals name="explorer_search_results">
+        <item quantity="other">%1$d 个结果</item>
+    </plurals>
+
+    <string name="explorer_filter_any">所有文件</string>
+    <string name="explorer_filter_c">C / C++</string>
+    <string name="explorer_filter_python">Python</string>
+    <string name="explorer_filter_jvm">Java / Kotlin</string>
+    <string name="explorer_filter_web">JavaScript / Web</string>
+    <string name="explorer_filter_systems">Go / Rust</string>
+    <string name="explorer_filter_docs">文档 / 数据</string>
+
+    <string name="explorer_create">创建</string>
+    <string name="explorer_new_file">新建文件</string>
+    <string name="explorer_new_folder">新建文件夹</string>
+    <string name="explorer_refresh">刷新</string>
+    <string name="explorer_project_info">项目信息</string>
+    <string name="explorer_row_more">文件操作</string>
+    <string name="explorer_entry_folder">文件夹</string>
+    <string name="explorer_entry_meta">%1$s · %2$s</string>
+    <string name="explorer_empty_title">此文件夹为空</string>
+    <string name="explorer_empty_description">新建文件或文件夹即可开始。</string>
+    <string name="explorer_binary_blocked">%1$s 是二进制文件，无法在编辑器中打开。</string>
+    <string name="explorer_created_file">已创建 %1$s</string>
+
+    <string name="explorer_create_file_title">新建文件</string>
+    <string name="explorer_create_folder_title">新建文件夹</string>
+    <string name="explorer_rename_title">重命名</string>
+    <string name="explorer_name_label">名称</string>
+    <string name="explorer_name_file_hint">main.c</string>
+    <string name="explorer_name_folder_hint">src</string>
+    <string name="explorer_name_location">位置：%1$s</string>
+    <string name="explorer_create_confirm">创建</string>
+    <string name="explorer_rename_confirm">重命名</string>
+    <string name="explorer_deleting">正在删除…</string>
+    <string name="explorer_error_duplicate">已存在同名条目。</string>
+    <string name="explorer_error_failed">操作失败。请检查文件夹后重试。</string>
+    <string name="explorer_error_permission">此文件夹不可写。</string>
+    <string name="explorer_error_not_a_folder">目标不是文件夹。</string>
+    <string name="explorer_error_invalid_path">该路径无效。</string>
+
+    <string name="entry_name_empty">请输入名称。</string>
+    <string name="entry_name_too_long">最多 128 个字符。</string>
+    <string name="entry_name_invalid">请避免这些字符：/ \ : * ? " &lt; &gt; |</string>
+    <string name="entry_name_reserved">"." 与 ".." 是保留名称。</string>
+
+    <string name="explorer_delete_file_title">删除文件？</string>
+    <string name="explorer_delete_folder_title">删除文件夹？</string>
+    <string name="explorer_delete_file_message">%1$s 将被永久删除，此操作无法撤销。</string>
+    <string name="explorer_delete_folder_message">%1$s 及其中的所有内容都将被永久删除，此操作无法撤销。</string>
+    <plurals name="explorer_delete_folder_contents">
+        <item quantity="other">其中当前包含 %1$d 个条目。</item>
+    </plurals>
+    <string name="explorer_delete_confirm">删除</string>
+
+    <string name="explorer_info_title">详细信息</string>
+    <string name="explorer_info_name">名称</string>
+    <string name="explorer_info_type">类型</string>
+    <string name="explorer_info_size">大小</string>
+    <string name="explorer_info_modified">修改时间</string>
+    <string name="explorer_info_path">路径</string>
+    <string name="explorer_info_permissions">权限</string>
+    <string name="explorer_info_read_write">可读写</string>
+    <string name="explorer_info_read_only">只读</string>
+    <string name="explorer_info_no_access">无访问权限</string>
+    <string name="explorer_info_unknown">未知</string>
+    <string name="explorer_info_folder">文件夹</string>
+    <string name="explorer_info_close">关闭</string>
+    <string name="explorer_info_created">创建时间</string>
+    <string name="explorer_info_opened">最近打开</string>
+    <string name="explorer_info_location">位置</string>
+    <string name="explorer_project_type">项目类型</string>
+
+    <string name="storage_gate_title">需要存储权限</string>
+    <string name="storage_gate_message">MobileIDE 需要「所有文件访问权限」来浏览、创建和编辑项目文件。</string>
+
+    <string name="action_dismiss">忽略</string>
+
+    <string name="file_error_not_found">文件或文件夹已不存在。</string>
+    <string name="file_error_not_a_file">此条目是文件夹，不是文件。</string>
+    <string name="file_error_permission">MobileIDE 已无法访问此项目。</string>
+    <string name="file_error_too_large">此文件超过编辑器的大小上限。</string>
+    <string name="file_error_binary">二进制文件无法在文本编辑器中打开。</string>
+    <string name="file_error_io">文件操作失败。</string>
+
+    <string name="editor_save">保存</string>
+    <string name="editor_undo">撤销</string>
+    <string name="editor_redo">重做</string>
+    <string name="editor_select_all">全选</string>
+    <string name="editor_cut">剪切</string>
+    <string name="editor_copy">复制</string>
+    <string name="editor_paste">粘贴</string>
+    <string name="editor_find">查找</string>
+    <string name="editor_find_hint">在文件中查找</string>
+    <string name="editor_find_previous">上一处</string>
+    <string name="editor_find_next">下一处</string>
+    <string name="editor_find_close">关闭查找</string>
+    <string name="editor_meta">%1$s · 行 %2$d，列 %3$d</string>
+    <string name="editor_unsaved">未保存</string>
+    <string name="editor_saved">已保存</string>
+    <string name="editor_error_too_large">此文件为 %1$s，超过 2 MB 的编辑器上限。</string>
+    <string name="editor_move_left">光标左移</string>
+    <string name="editor_move_right">光标右移</string>
+    <string name="editor_move_up">光标上移</string>
+    <string name="editor_move_down">光标下移</string>
+
+    <string name="editor_tab_close">关闭标签</string>
+    <string name="editor_tabs_menu">标签操作</string>
+    <string name="editor_tabs_close_current">关闭标签</string>
+    <string name="editor_tabs_close_others">关闭其他标签</string>
+    <string name="editor_tabs_close_all">关闭所有标签</string>
+    <string name="editor_tabs_save_all">全部保存</string>
+    <string name="editor_tabs_empty_title">没有打开的文件</string>
+    <string name="editor_tabs_empty_description">从项目文件面板打开一个文件开始编辑。</string>
+    <string name="editor_tabs_empty_action">返回文件列表</string>
+
+    <string name="editor_unsaved_title">未保存的修改</string>
+    <string name="editor_unsaved_one">关闭前保存对 %1$s 的修改？</string>
+    <plurals name="editor_unsaved_many">
+        <item quantity="other">%1$d 个文件有未保存的修改。</item>
+    </plurals>
+    <string name="editor_unsaved_save">保存</string>
+    <string name="editor_unsaved_save_all">全部保存</string>
+    <string name="editor_unsaved_discard">放弃</string>
+    <string name="editor_unsaved_discard_all">全部放弃</string>
+    <string name="editor_unsaved_failed">无法保存：%1$s。未关闭任何标签。</string>
+    <string name="editor_unsaved_changed">磁盘内容已变更，未覆盖：%1$s。</string>
+
+    <string name="editor_external_title">磁盘上的文件已变更</string>
+    <string name="editor_external_message">%1$s 在 MobileIDE 之外被修改。现在保存将覆盖这些变更。</string>
+    <string name="editor_external_overwrite">覆盖</string>
+    <string name="editor_external_reload">重新加载</string>
+    <string name="editor_external_banner">此文件在磁盘上已变更。</string>
+    <string name="editor_external_review">查看</string>
+    <string name="editor_save_failed_names">未保存：%1$s</string>
+    <string name="editor_save_changed_names">磁盘已变更，未保存：%1$s</string>
+
+    <string name="editor_tab_limit_title">标签过多</string>
+    <string name="editor_tab_limit_message">请先关闭一个标签再打开其他文件。</string>
+    <string name="editor_file_missing_title">文件已不存在</string>
+    <string name="editor_file_missing_message">此文件已被删除或移动。为避免重建文件，保存已禁用。</string>
+    <string name="editor_saving">正在保存…</string>
+
+    <string name="storage_permission_title">需要存储权限</string>
+    <string name="storage_permission_message">MobileIDE 需要「所有文件访问权限」才能在共享存储中创建和编辑项目。</string>
+    <string name="storage_permission_grant">授予权限</string>
+
+    <string name="create_project_root_label">项目文件夹</string>
+    <string name="create_root_ready">已就绪</string>
+    <string name="create_root_unavailable">不可用 — 请授予存储权限</string>
+    <string name="create_error_root_unavailable">项目文件夹尚未就绪。请授予存储权限后重试。</string>
+    <string name="create_error_invalid_path">项目文件夹路径无效。</string>
+
+    <string name="project_needs_relocation">需要重新定位</string>
+    <string name="project_menu_relocate">定位文件夹</string>
+    <string name="relink_title">重新定位项目</string>
+    <string name="relink_message">%1$s 是在旧存储系统下打开的。请选择它在此设备上的文件夹以继续使用，或移除这条记录。移除不会删除文件。</string>
+    <string name="relink_locate">选择文件夹</string>
+    <string name="relink_picker_title">定位项目文件夹</string>
+    <string name="relink_error">无法重新定位该项目。</string>
+    <string name="relink_error_registered">该文件夹已被其他项目使用。</string>
+    <string name="message_project_relocated">%1$s 已重新定位</string>
+
+    <string name="folder_picker_open_title">打开项目</string>
+    <string name="folder_picker_use">使用此文件夹</string>
+    <string name="folder_picker_up">上一级</string>
+    <string name="folder_picker_empty">这里没有子文件夹</string>
+
+    <string name="file_error_invalid_path">路径无效。</string>
+    <string name="open_error_invalid_path">该文件夹不能作为项目使用。</string>
+
+    <string name="settings_project_storage">项目存储</string>
+    <string name="settings_project_root">项目文件夹</string>
+    <string name="settings_storage_access">所有文件访问权限</string>
+    <string name="settings_storage_granted">已授予</string>
+    <string name="settings_storage_not_granted">未授予</string>
+    <string name="settings_storage_grant">授予</string>
+
+    <string name="settings_runtimes">运行时</string>
+    <string name="settings_runtimes_description">Linux 环境与语言工具链</string>
+
+    <string name="runtimes_title">运行时</string>
+    <string name="runtimes_linux_section">Linux 环境</string>
+    <string name="runtimes_languages_section">语言工具链</string>
+    <string name="runtimes_builtin_section">内置</string>
+    <string name="runtimes_refresh">刷新</string>
+    <string name="runtimes_install">安装</string>
+    <string name="runtimes_reinstall">重新安装</string>
+    <string name="runtimes_uninstall">移除</string>
+    <string name="runtimes_check">检查</string>
+    <string name="runtimes_cancel">取消</string>
+    <string name="runtimes_view_log">查看日志</string>
+    <string name="runtimes_log_title">安装日志</string>
+    <string name="runtimes_state_not_installed">未安装</string>
+    <string name="runtimes_state_checking">检查中</string>
+    <string name="runtimes_state_installed">已安装</string>
+    <string name="runtimes_state_installing">安装中</string>
+    <string name="runtimes_state_unsupported">不支持</string>
+    <string name="runtimes_state_failed">失败</string>
+    <string name="runtimes_version">版本 %1$s</string>
+    <string name="runtimes_size">大小 %1$s</string>
+    <string name="runtimes_path">路径 %1$s</string>
+    <string name="runtimes_install_linux_title">安装 Linux 环境？</string>
+    <string name="runtimes_install_linux_message">将下载 Debian 12 arm64 用户空间（约 95 MB）与 proot。建议使用 Wi-Fi 并保持应用打开。</string>
+    <string name="runtimes_uninstall_linux_title">移除 Linux 环境？</string>
+    <string name="runtimes_uninstall_linux_message">将删除 Debian 用户空间及其中安装的所有工具链。项目文件不受影响。</string>
+    <string name="runtimes_install_toolchain_title">安装 %1$s？</string>
+    <string name="runtimes_install_toolchain_message">将在 Linux 环境中运行 apt 并下载：%1$s。可能需要数分钟。</string>
+    <string name="runtimes_stage_downloading">正在下载 %1$s</string>
+    <string name="runtimes_stage_verifying">正在校验 %1$s</string>
+    <string name="runtimes_stage_extracting">正在解压 %1$s</string>
+    <string name="runtimes_stage_finalizing">正在收尾…</string>
+    <string name="runtimes_progress_bytes">%1$s / %2$s</string>
+    <string name="runtimes_requires_linux">请先安装 Linux 环境。</string>
+    <string name="runtimes_busy_hint">执行过程中请保持应用打开。</string>
+    <string name="runtimes_dismiss">忽略</string>
+    <string name="runtimes_no_packages">没有可用的软件包。</string>
+
+    <!-- 构建系统 -->
+    <string name="build_title">构建</string>
+    <string name="build_project_action">构建项目</string>
+    <string name="build_start">构建</string>
+    <string name="build_cancel">取消构建</string>
+    <string name="build_settings">构建设置</string>
+    <string name="build_history">构建历史</string>
+    <string name="build_retry">重新构建</string>
+    <string name="build_tab_log">日志</string>
+    <string name="build_tab_problems">问题</string>
+    <string name="build_tab_artifacts">产物</string>
+    <string name="build_state_idle">就绪</string>
+    <string name="build_state_preparing">准备中</string>
+    <string name="build_state_compiling">编译中</string>
+    <string name="build_state_succeeded">成功</string>
+    <string name="build_state_failed">失败</string>
+    <string name="build_state_cancelled">已取消</string>
+    <string name="build_state_interrupted">已中断</string>
+    <string name="build_stat_duration">耗时</string>
+    <string name="build_stat_errors">错误</string>
+    <string name="build_stat_warnings">警告</string>
+    <string name="build_empty_log">还没有输出。开始构建即可查看编译器输出。</string>
+    <string name="build_empty_problems">没有报告问题。</string>
+    <string name="build_empty_artifacts">还没有产物。</string>
+    <string name="build_clear_log">清空</string>
+    <string name="build_autoscroll">自动滚动</string>
+    <string name="build_artifact_delete_title">删除产物？</string>
+    <string name="build_artifact_delete_message">将从构建目录中删除 %1$s，源文件不受影响。</string>
+    <string name="build_artifact_open_folder">打开所在文件夹</string>
+    <string name="build_artifact_delete">删除</string>
+    <string name="build_history_title">最近的构建</string>
+    <string name="build_history_empty">还没有构建记录。</string>
+    <plurals name="build_history_stats">
+        <item quantity="other">%1$s · %2$d 个错误 · %3$d 个警告</item>
+    </plurals>
+    <string name="build_toolchain_ready">工具链就绪</string>
+    <string name="build_toolchain_linux_missing">需要 Linux 环境</string>
+    <string name="build_toolchain_missing">工具链未安装</string>
+    <string name="build_toolchain_unsupported">不支持</string>
+    <string name="build_toolchain_unknown">正在检查工具链…</string>
+    <string name="build_unsaved_title">未保存的文件</string>
+    <plurals name="build_unsaved_message">
+        <item quantity="other">%1$d 个文件有未保存的修改。构建将使用磁盘上已保存的内容。</item>
+    </plurals>
+    <string name="build_unsaved_build">仍然构建</string>
+    <string name="build_keep_open">构建过程中请保持应用打开。</string>
+    <string name="build_log_truncated">仅显示最后 2000 行，完整日志保存在 .mobileide/logs。</string>
+    <string name="build_busy">已有构建正在运行。请取消它或等待完成。</string>
+
+    <!-- 构建设置 -->
+    <string name="build_config_title">构建设置</string>
+    <string name="build_config_language">语言</string>
+    <string name="build_config_mode">模式</string>
+    <string name="build_config_compiler">编译器</string>
+    <string name="build_config_standard">标准</string>
+    <string name="build_config_output">输出名称</string>
+    <string name="build_config_sources">源文件</string>
+    <string name="build_config_sources_auto">构建项目中所有匹配的源文件</string>
+    <string name="build_config_entry">入口文件</string>
+    <string name="build_config_entry_none">无</string>
+    <string name="build_config_includes">头文件目录</string>
+    <string name="build_config_libdirs">库目录</string>
+    <string name="build_config_libs">链接库</string>
+    <string name="build_config_cflags">编译参数</string>
+    <string name="build_config_lflags">链接参数</string>
+    <string name="build_config_classpath">Classpath</string>
+    <string name="build_config_target">JavaScript 目标</string>
+    <string name="build_config_save">保存</string>
+    <string name="build_config_list_hint">每行一个，相对项目路径</string>
+    <string name="build_config_flags_hint">每行一个参数</string>
+    <string name="build_config_no_sources">没有匹配的源文件</string>
+    <string name="build_config_mode_debug">Debug</string>
+    <string name="build_config_mode_release">Release</string>
+    <string name="build_config_select_all">全选</string>
+    <string name="build_config_select_none">清空</string>
+    <string name="build_config_saved">构建设置已保存</string>
+    <string name="build_config_target_fixed">linux/arm64（固定）</string>
+    <string name="build_config_unsupported_language">此语言在 MobileIDE 中没有构建步骤。</string>
+    <plurals name="build_config_sources_selected">
+        <item quantity="other">已选 %1$d / %2$d</item>
+    </plurals>
+
+    <!-- 终端 -->
+    <string name="terminal_title">终端</string>
+    <string name="terminal_open">打开终端</string>
+    <string name="terminal_new">新建终端</string>
+    <string name="terminal_env_android">Android shell</string>
+    <string name="terminal_env_linux">Debian (PRoot)</string>
+    <string name="terminal_close">关闭会话</string>
+    <string name="terminal_close_all">关闭所有会话</string>
+    <string name="terminal_settings">终端设置</string>
+    <string name="terminal_warning">命令以应用权限运行，可能修改或删除项目文件。</string>
+    <string name="terminal_empty_title">没有打开的终端</string>
+    <string name="terminal_empty_description">在此项目中启动一个 shell。Android shell 运行 /system/bin/sh；Debian 在已安装的 Linux 环境中运行 bash。</string>
+    <string name="terminal_empty_action">启动 Android shell</string>
+    <string name="terminal_linux_unavailable">请先在「运行时」中安装 Debian 环境。</string>
+    <string name="terminal_no_pty">此构建不含原生 PTY 支持。</string>
+    <string name="terminal_exit_code">已退出，代码 %1$d</string>
+    <string name="terminal_default_environment">默认环境</string>
+    <string name="terminal_font_size">字号</string>
+    <string name="terminal_max_sessions">最大会话数</string>
+    <string name="terminal_clear">清屏</string>
+    <string name="terminal_tap_to_type">点击终端即可输入</string>
+    <string name="terminal_font_decrease">缩小字号</string>
+    <string name="terminal_font_increase">放大字号</string>
+    <string name="terminal_fake_root_note">Debian 会话在 PRoot 中以伪 root 运行，这不是真正的 root，不会影响 Android 系统本身。</string>
+    <string name="terminal_android_hint">以应用权限运行 /system/bin/sh：没有 bash，也没有 GNU 工具集。</string>
+    <string name="terminal_linux_hint">在 Debian 中以伪 root 运行 bash，项目挂载在 /workspace。</string>
+
+    <!-- 语言智能 -->
+    <string name="settings_lsp">代码智能</string>
+    <string name="settings_lsp_description">用于补全、诊断与跳转的语言服务器</string>
+
+    <string name="lsp_title">代码智能</string>
+    <string name="lsp_refresh">刷新状态</string>
+    <string name="lsp_enabled">启用代码智能</string>
+    <string name="lsp_enabled_description">打开匹配的文件时启动服务器，空闲 10 分钟后停止。</string>
+    <string name="lsp_autostart">自动启动</string>
+    <string name="lsp_max_sessions">最大运行服务器数</string>
+    <string name="lsp_not_installed">未安装</string>
+    <string name="lsp_state_running">运行中</string>
+    <string name="lsp_state_starting">启动中</string>
+    <string name="lsp_state_stopped">已停止</string>
+    <string name="lsp_state_crashed">已崩溃</string>
+    <string name="lsp_state_installing">安装中</string>
+    <string name="lsp_state_unsupported">不支持</string>
+    <string name="lsp_install">安装</string>
+    <string name="lsp_remove">移除</string>
+    <string name="lsp_restart">重启</string>
+    <string name="lsp_stop_all">全部停止</string>
+    <string name="lsp_logs">日志</string>
+    <string name="lsp_clear_logs">清空</string>
+    <string name="lsp_logs_empty">还没有日志。</string>
+    <string name="lsp_install_title">安装 %1$s？</string>
+    <string name="lsp_install_message">将向 Debian 用户空间下载约 %1$d MB。建议使用 Wi-Fi 并保持应用打开。</string>
+    <string name="lsp_remove_title">移除 %1$s？</string>
+    <string name="lsp_remove_message">将删除服务器文件。项目文件不受影响。</string>
+    <string name="lsp_linux_required">请先在「运行时」中安装 Debian 环境。</string>
+    <string name="lsp_progress_downloading">正在下载</string>
+    <string name="lsp_progress_verifying">正在校验</string>
+    <string name="lsp_progress_extracting">正在解压</string>
+    <string name="lsp_progress_installing">正在安装软件包</string>
+    <string name="lsp_cancel">取消</string>
+    <string name="lsp_version">版本 %1$s</string>
+    <string name="lsp_size">%1$d MB</string>
+    <plurals name="lsp_running_count">
+        <item quantity="other">%1$d 个运行中</item>
+    </plurals>
+    <string name="lsp_extra_args">额外服务器参数</string>
+    <string name="lsp_extra_args_hint">每行一个参数</string>
+    <string name="lsp_save_args">保存</string>
+    <string name="lsp_args_saved">已保存。重启服务器后生效。</string>
+    <string name="lsp_no_servers">目录中没有语言服务器。</string>
+    <string name="lsp_dismiss">忽略</string>
+    <string name="lsp_open_runtimes">打开运行时</string>
+    <string name="lsp_panel_hover">悬浮信息</string>
+    <string name="lsp_panel_definitions">定义</string>
+    <string name="lsp_panel_references">引用</string>
+    <string name="lsp_panel_symbols">大纲</string>
+    <string name="lsp_panel_problems">问题</string>
+    <string name="lsp_no_results">语言服务器没有返回结果。</string>
+    <string name="lsp_no_hover">此处没有悬浮信息。</string>
+    <string name="lsp_nothing_to_format">服务器没有返回格式化变更。</string>
+    <string name="lsp_no_problems">此文件没有问题。</string>
+    <string name="lsp_action_complete">代码补全</string>
+    <string name="lsp_action_hover">悬浮信息</string>
+    <string name="lsp_action_definition">跳转到定义</string>
+    <string name="lsp_action_references">查找引用</string>
+    <string name="lsp_action_symbols">大纲</string>
+    <string name="lsp_action_format">格式化文档</string>
+    <string name="lsp_action_problems">问题（%1$d）</string>
+
+    <!-- 项目工作区 -->
+    <string name="workspace_files">文件</string>
+    <string name="workspace_search">搜索</string>
+    <string name="workspace_terminal">终端</string>
+    <string name="workspace_more">更多</string>
+    <string name="workspace_files_title">项目文件</string>
+    <string name="workspace_files_collapse_all">全部折叠</string>
+    <string name="workspace_search_title">搜索文件</string>
+    <string name="workspace_tabs_title">打开的文件</string>
+    <string name="workspace_tabs_count">%1$d 个已打开</string>
+    <string name="workspace_more_title">项目工具</string>
+    <string name="workspace_more_lsp">语言服务器</string>
+
+    <!-- 首页 / 项目列表 -->
+    <string name="home_search_hint">搜索项目</string>
+    <string name="project_menu_git">Git</string>
+    <string name="settings_editor">编辑器</string>
+    <string name="settings_editor_font_size">字号</string>
+    <string name="settings_editor_font_size_value">%1$.1f sp</string>
+    <string name="settings_editor_line_numbers">行号</string>
+    <string name="settings_enabled">开</string>
+    <string name="settings_disabled">关</string>
+    <string name="settings_toolchain">工具链</string>
+
+    <string name="project_type_empty">空项目</string>
+    <string name="project_type_folder">文件夹</string>
+    <string name="project_type_named">%1$s 项目</string>
+    <string name="project_type_label_empty">空</string>
+    <string name="project_type_label_folder">文件夹</string>
+
+    <string name="time_just_now">刚刚</string>
+    <string name="time_yesterday">昨天</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="other">%1$d 分钟前</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="other">%1$d 小时前</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <plurals name="time_weeks_ago">
+        <item quantity="other">%1$d 周前</item>
+    </plurals>
+    <string name="settings_language">语言</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_source">源代码</string>
+    <string name="settings_licenses_note">第三方组件遵循各自的许可证，详见仓库中的 THIRD_PARTY_LICENSES。</string>
+    <string name="home_search_results">搜索结果</string>
+</resources>

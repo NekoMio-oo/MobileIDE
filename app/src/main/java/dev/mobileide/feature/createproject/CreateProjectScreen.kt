@@ -52,6 +52,7 @@ import dev.mobileide.core.designsystem.component.DetailTopBar
 import dev.mobileide.core.designsystem.theme.MobileIdeDimens
 import dev.mobileide.core.designsystem.theme.MobileIdeSpacing
 import dev.mobileide.core.ui.StoragePermissionBanner
+import dev.mobileide.core.ui.projectTypeName
 import dev.mobileide.core.ui.projectNameErrorMessage
 import dev.mobileide.core.ui.rememberStoragePermissionState
 import dev.mobileide.domain.model.ProjectType
@@ -306,7 +307,7 @@ private fun TypeSelector(
     Box {
         SelectorSurface(onClick = { expanded = true }) {
             Text(
-                text = selected.displayName,
+                text = projectTypeName(selected),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -324,7 +325,7 @@ private fun TypeSelector(
         ) {
             ProjectType.creatable.forEach { type ->
                 DropdownMenuItem(
-                    text = { Text(type.displayName, style = MaterialTheme.typography.bodyMedium) },
+                    text = { Text(projectTypeName(type), style = MaterialTheme.typography.bodyMedium) },
                     onClick = {
                         expanded = false
                         onSelected(type)

@@ -448,7 +448,7 @@ private fun HomeContent(
                     Spacer(Modifier.height(MobileIdeSpacing.xxl))
                     if (uiState.isSearching) {
                         SectionHeader(
-                            title = stringResource(R.string.home_search_hint)
+                            title = stringResource(R.string.home_search_results)
                         )
                     } else {
                         SectionHeader(

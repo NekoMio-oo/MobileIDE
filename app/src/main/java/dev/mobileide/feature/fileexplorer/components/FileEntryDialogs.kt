@@ -31,6 +31,7 @@ import dev.mobileide.core.designsystem.theme.MobileIdeSpacing
 import dev.mobileide.core.ui.entryFailureMessage
 import dev.mobileide.core.ui.entryNameErrorMessage
 import dev.mobileide.core.ui.formatFileSize
+import dev.mobileide.core.ui.projectTypeName
 import dev.mobileide.domain.files.FileType
 import dev.mobileide.domain.model.Project
 import dev.mobileide.domain.repository.ProjectFileEntry
@@ -321,7 +322,7 @@ fun ProjectInfoDialog(project: Project, onDismiss: () -> Unit) {
                 )
                 InfoRow(
                     label = stringResource(R.string.explorer_project_type),
-                    value = project.type.displayName
+                    value = projectTypeName(project.type)
                 )
                 InfoRow(
                     label = stringResource(R.string.explorer_info_location),

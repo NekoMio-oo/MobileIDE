@@ -741,7 +741,6 @@
 
     <!-- Home / project list -->
     <string name="home_search_hint">Search projects</string>
-    <string name="home_all_projects_title">All projects</string>
     <string name="project_menu_git">Git</string>
     <string name="settings_editor">Editor</string>
     <string name="settings_editor_font_size">Font size</string>
@@ -750,4 +749,36 @@
     <string name="settings_enabled">On</string>
     <string name="settings_disabled">Off</string>
     <string name="settings_toolchain">Toolchain</string>
+    <string name="project_type_empty">Empty Project</string>
+    <string name="project_type_folder">Folder</string>
+    <string name="project_type_named">%1$s Project</string>
+    <string name="project_type_label_empty">Empty</string>
+    <string name="project_type_label_folder">Folder</string>
+
+    <string name="time_just_now">Just now</string>
+    <string name="time_yesterday">Yesterday</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$d min ago</item>
+        <item quantity="other">%1$d min ago</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="time_weeks_ago">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <string name="settings_language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_source">Source code</string>
+    <string name="settings_licenses_note">Third-party components keep their own licenses. See THIRD_PARTY_LICENSES in the repository.</string>
+    <string name="home_search_results">Search results</string>
 </resources>

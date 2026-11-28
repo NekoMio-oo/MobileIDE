@@ -33,7 +33,8 @@ import androidx.compose.ui.unit.dp
 import dev.mobileide.R
 import dev.mobileide.core.designsystem.theme.MobileIdeDimens
 import dev.mobileide.core.designsystem.theme.MobileIdeSpacing
-import dev.mobileide.core.util.formatRelativeTime
+import dev.mobileide.core.ui.projectTypeLabel
+import dev.mobileide.core.ui.relativeTimeLabel
 import dev.mobileide.domain.model.Project
 
 /**
@@ -99,7 +100,7 @@ fun ProjectListItem(
                 )
                 Spacer(Modifier.width(MobileIdeSpacing.sm))
                 Text(
-                    text = formatRelativeTime(project.lastOpenedAt),
+                    text = relativeTimeLabel(project.lastOpenedAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
@@ -117,7 +118,7 @@ fun ProjectListItem(
             } else {
                 Text(
                     text = buildString {
-                        append(project.type.label)
+                        append(projectTypeLabel(project.type))
                         if (project.locationName.isNotBlank()) {
                             append(" · ")
                             append(project.locationName)

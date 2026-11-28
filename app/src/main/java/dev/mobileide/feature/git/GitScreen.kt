@@ -46,6 +46,7 @@ import dev.mobileide.core.designsystem.component.ScreenHeader
 import dev.mobileide.core.designsystem.theme.MobileIdeDimens
 import dev.mobileide.core.designsystem.theme.MobileIdeSpacing
 import dev.mobileide.core.ui.StoragePermissionBanner
+import dev.mobileide.core.ui.projectTypeLabel
 import dev.mobileide.core.ui.rememberStoragePermissionState
 import dev.mobileide.feature.git.model.GitProjectItem
 
@@ -189,7 +190,7 @@ private fun GitProjectRow(
                 )
                 Text(
                     text = buildString {
-                        append(project.type.label)
+                        append(projectTypeLabel(project.type))
                         if (project.locationName.isNotBlank()) {
                             append(" · ")
                             append(project.locationName)
