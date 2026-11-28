@@ -6,6 +6,7 @@ import android.os.Environment
 import dev.mobileide.MobileIdeApplication
 import dev.mobileide.core.filesystem.NativeFileSystem
 import dev.mobileide.core.filesystem.NativeFileSystemImpl
+import dev.mobileide.core.settings.AppSettingsStore
 import dev.mobileide.core.storage.AllFilesAccess
 import dev.mobileide.core.storage.ProjectRootStore
 import dev.mobileide.data.editor.EditorRevealRequests
@@ -77,6 +78,10 @@ class AppContainer(context: Context) {
     val nativeFileSystem: NativeFileSystem = NativeFileSystemImpl(storageRoots)
 
     val projectRootStore: ProjectRootStore = ProjectRootStore(nativeFileSystem)
+
+    val appSettingsStore: AppSettingsStore by lazy {
+        AppSettingsStore(File(appContext.filesDir, "app-settings.properties"))
+    }
 
     val storageBrowser: StorageBrowser = StorageBrowserImpl(nativeFileSystem)
 

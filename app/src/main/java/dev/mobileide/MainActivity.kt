@@ -6,9 +6,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.mobileide.core.designsystem.theme.MobileIdeTheme
+import dev.mobileide.core.i18n.LocalizedApp
+import dev.mobileide.core.settings.AppTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -16,8 +20,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val container = (application as MobileIdeApplication).container
+
         setContent {
-            val darkTheme = isSystemInDarkTheme()
+            val settings by container.appSettingsStore.settings.collectAsStateWithLifecycle()
+            val darkTheme = when (settings.theme) {
+                AppTheme.SYSTEM -> isSystemInDarkTheme()
+                AppTheme.LIGHT -> false
+                AppTheme.DARK -> true
+            }
 
             // The activity handles uiMode changes itself (so open editors keep
             // their content), which means the system bar appearance must be
@@ -29,8 +40,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            MobileIdeTheme(darkTheme = darkTheme) {
-                MobileIdeApp()
+            LocalizedApp(language = settings.language) {
+                MobileIdeTheme(darkTheme = darkTheme) {
+                    MobileIdeApp()
+                }
             }
         }
     }
