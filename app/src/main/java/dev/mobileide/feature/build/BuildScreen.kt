@@ -58,7 +58,9 @@ fun BuildScreen(
     onOpenRuntimes: () -> Unit,
     onOpenTerminal: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: BuildViewModel = viewModel()
+    viewModel: BuildViewModel = viewModel(),
+    /** True when hosted in the workspace panel: no back arrow. */
+    embedded: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snapshot = uiState.snapshot
@@ -71,7 +73,7 @@ fun BuildScreen(
             isBuilding = uiState.isBuilding,
             canBuild = !uiState.isBuilding && !snapshot.isLoading &&
                 snapshot.toolchain.status != ToolchainStatus.UNSUPPORTED,
-            onBack = onBack,
+            onBack = if (embedded) null else onBack,
             onBuild = viewModel::requestBuild,
             onCancel = viewModel::cancelBuild,
             onSettings = onOpenConfig,

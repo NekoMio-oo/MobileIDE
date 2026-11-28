@@ -26,7 +26,7 @@ fun BuildTopBar(
     subtitle: String,
     isBuilding: Boolean,
     canBuild: Boolean,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onBuild: () -> Unit,
     onCancel: () -> Unit,
     onSettings: () -> Unit,
@@ -39,12 +39,16 @@ fun BuildTopBar(
             .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.action_back),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.action_back),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            Spacer(Modifier.width(8.dp))
         }
         Column(
             modifier = Modifier

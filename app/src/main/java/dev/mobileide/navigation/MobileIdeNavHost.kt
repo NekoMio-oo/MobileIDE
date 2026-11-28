@@ -34,7 +34,7 @@ fun MobileIdeNavHost(
     ) -> Unit = { projectId, onBack ->
         ProjectWorkspaceScreen(
             onBack = onBack,
-            onOpenBuild = { navController.navigate(Routes.build(projectId)) },
+            onOpenBuildConfig = { navController.navigate(Routes.buildConfig(projectId)) },
             onOpenTerminal = { navController.navigate(Routes.terminal(projectId)) },
             onOpenGit = { navController.navigate(Routes.gitProject(projectId)) },
             onOpenLspSettings = { navController.navigate(Routes.LSP) },

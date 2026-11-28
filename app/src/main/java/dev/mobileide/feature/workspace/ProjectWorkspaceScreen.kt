@@ -41,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -63,6 +62,7 @@ import dev.mobileide.domain.lsp.LspDocumentSymbol
 import dev.mobileide.domain.lsp.LspServerState
 import dev.mobileide.domain.repository.ProjectFileEntry
 import dev.mobileide.domain.repository.ProjectFileError
+import dev.mobileide.feature.build.BuildScreen
 import dev.mobileide.feature.editor.EditorController
 import dev.mobileide.feature.editor.EditorViewModel
 import dev.mobileide.feature.editor.components.EditorExternalChangeDialog
@@ -106,7 +106,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ProjectWorkspaceScreen(
     onBack: () -> Unit,
-    onOpenBuild: () -> Unit,
+    onOpenBuildConfig: () -> Unit,
     onOpenTerminal: () -> Unit,
     onOpenGit: () -> Unit,
     onOpenLspSettings: () -> Unit,
@@ -130,7 +130,7 @@ fun ProjectWorkspaceScreen(
     var panel by remember { mutableStateOf<WorkspacePanel?>(null) }
     var showTabs by remember { mutableStateOf(false) }
     var showProjectInfo by remember { mutableStateOf(false) }
-    var terminalOpen by remember { mutableStateOf(false) }
+    var bottomTool by remember { mutableStateOf<WorkspaceBottomTool?>(null) }
     val panelSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val activeTab = uiState.activeTab
@@ -148,9 +148,7 @@ fun ProjectWorkspaceScreen(
         (context.applicationContext as MobileIdeApplication).container
     }
     val settings by appContainer.appSettingsStore.settings.collectAsStateWithLifecycle()
-    val density = LocalDensity.current
-    val imeVisible = WindowInsets.ime.getBottom(density) > 0
-
+    val terminalOpen = bottomTool == WorkspaceBottomTool.TERMINAL
     fun currentSnapshot(): EditorSnapshot = controller.snapshot()
 
     fun scheduleSnapshot() {
@@ -169,7 +167,7 @@ fun ProjectWorkspaceScreen(
         when {
             showTabs -> showTabs = false
             panel != null -> closePanel()
-            terminalOpen -> terminalOpen = false
+            bottomTool != null -> bottomTool = null
             else -> viewModel.requestExit(currentSnapshot())
         }
     }
@@ -209,7 +207,7 @@ fun ProjectWorkspaceScreen(
         when (panel) {
             WorkspacePanel.FILES -> filesViewModel.ensureTreeRoot()
             WorkspacePanel.SEARCH -> filesViewModel.startSearch()
-            else -> Unit
+            else -> if (filesState.isSearchMode) filesViewModel.exitSearch()
         }
     }
 
@@ -410,7 +408,13 @@ fun ProjectWorkspaceScreen(
             onCopy = controller::copy,
             onPaste = controller::paste,
             onFind = { if (canEdit) showFindBar = true },
-            onBuildProject = onOpenBuild,
+            onBuildProject = {
+                bottomTool = if (bottomTool == WorkspaceBottomTool.BUILD) {
+                    null
+                } else {
+                    WorkspaceBottomTool.BUILD
+                }
+            },
             onTerminal = onOpenTerminal,
             lspMenu = lspMenu,
             onLspAction = { action -> handleLspAction(action) },
@@ -443,7 +447,13 @@ fun ProjectWorkspaceScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(if (terminalOpen) 1.25f else 1f)
+                .weight(
+                    when (bottomTool) {
+                        WorkspaceBottomTool.TERMINAL -> 1.25f
+                        WorkspaceBottomTool.BUILD -> 1.05f
+                        null -> 1f
+                    }
+                )
         ) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(
@@ -530,7 +540,7 @@ fun ProjectWorkspaceScreen(
             }
         }
 
-        if (terminalOpen) {
+        bottomTool?.let { tool ->
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
             )
@@ -539,10 +549,29 @@ fun ProjectWorkspaceScreen(
                     .fillMaxWidth()
                     .weight(1f)
             ) {
-                TerminalScreen(
-                    onBack = { terminalOpen = false },
-                    embedded = true
-                )
+                when (tool) {
+                    WorkspaceBottomTool.TERMINAL -> TerminalScreen(
+                        onBack = { bottomTool = null },
+                        embedded = true
+                    )
+
+                    WorkspaceBottomTool.BUILD -> BuildScreen(
+                        onBack = { bottomTool = null },
+                        onOpenConfig = onOpenBuildConfig,
+                        onOpenEditor = { path ->
+                            viewModel.openFileAt(path, 0, 0)
+                            bottomTool = null
+                        },
+                        onOpenArtifacts = { directory ->
+                            filesViewModel.expandTreeTo(directory)
+                            panel = WorkspacePanel.FILES
+                            bottomTool = null
+                        },
+                        onOpenRuntimes = onOpenRuntimes,
+                        onOpenTerminal = { bottomTool = WorkspaceBottomTool.TERMINAL },
+                        embedded = true
+                    )
+                }
             }
         }
 
@@ -558,20 +587,20 @@ fun ProjectWorkspaceScreen(
             SaveReportBanner(report = report, onDismiss = viewModel::dismissSaveReport)
         }
 
-        if (canEdit && !terminalOpen) {
+        if (canEdit && bottomTool == null) {
             EditorQuickBar(controller = controller)
         }
 
-        if (!imeVisible) {
-            WorkspaceBottomBar(
-                activePanel = panel,
-                terminalOpen = terminalOpen,
-                onOpenPanel = { target ->
-                    panel = if (panel == target) null else target
-                },
-                onToggleTerminal = { terminalOpen = !terminalOpen }
-            )
-        }
+        WorkspaceBottomBar(
+            activePanel = panel,
+            terminalOpen = terminalOpen,
+            onOpenPanel = { target ->
+                panel = if (panel == target) null else target
+            },
+            onToggleTerminal = {
+                bottomTool = if (terminalOpen) null else WorkspaceBottomTool.TERMINAL
+            }
+        )
     }
 
     // ---- Panels ----------------------------------------------------------
@@ -625,7 +654,7 @@ fun ProjectWorkspaceScreen(
                     WorkspacePanel.MORE -> WorkspaceMoreContent(
                         onBuild = {
                             closePanel()
-                            onOpenBuild()
+                            bottomTool = WorkspaceBottomTool.BUILD
                         },
                         onGit = {
                             closePanel()
@@ -1033,3 +1062,9 @@ private class SnapshotJobHolder {
 
 private const val SNAPSHOT_DEBOUNCE_MS = 1_200L
 private const val LSP_SYNC_DEBOUNCE_MS = 300L
+
+/** Bottom tools that share the space under the editor. */
+private enum class WorkspaceBottomTool {
+    TERMINAL,
+    BUILD
+}
