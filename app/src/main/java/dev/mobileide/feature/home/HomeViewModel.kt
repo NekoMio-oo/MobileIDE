@@ -10,11 +10,13 @@ import dev.mobileide.domain.repository.DeleteProjectResult
 import dev.mobileide.domain.repository.OpenProjectResult
 import dev.mobileide.domain.repository.ProjectRepository
 import dev.mobileide.domain.repository.RelinkProjectResult
+import dev.mobileide.domain.repository.RenameProjectResult
 import dev.mobileide.feature.home.model.HomeUiState
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -25,15 +27,42 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val allFilesAccess: AllFilesAccess = application.container.allFilesAccess
     private val tabManager = application.container.editorTabManager
     private val lsp = application.container.lspRepository
+    private val query = MutableStateFlow("")
 
-    val uiState: StateFlow<HomeUiState> = repository.observeRecentProjects(RECENT_PROJECT_LIMIT)
-        .map { projects -> HomeUiState(isLoading = false, recentProjects = projects) }
+    val uiState: StateFlow<HomeUiState> = combine(
+        repository.observeRecentProjects(RECENT_PROJECT_LIMIT),
+        repository.observeProjects(),
+        query
+    ) { recent, all, currentQuery ->
+        HomeUiState(
+            isLoading = false,
+            recentProjects = recent,
+            allProjects = all,
+            query = currentQuery
+        )
+    }
         .catch { emit(HomeUiState(isLoading = false, loadFailed = true)) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = HomeUiState()
         )
+
+    fun onQueryChanged(value: String) {
+        query.value = value
+    }
+
+    suspend fun rename(projectId: Long, newName: String): RenameProjectResult =
+        repository.renameProject(projectId, newName)
+
+    suspend fun deleteFiles(projectId: Long): DeleteProjectResult {
+        val result = repository.deleteProjectFiles(projectId)
+        if (result is DeleteProjectResult.Success) {
+            tabManager.onProjectRemoved(projectId)
+            lsp.stopProject(projectId)
+        }
+        return result
+    }
 
     fun projectRootPath(): String = rootStore.rootPath()
 

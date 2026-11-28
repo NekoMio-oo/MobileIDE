@@ -57,6 +57,7 @@ import dev.mobileide.feature.git.model.GitProjectItem
 @Composable
 fun GitScreen(
     onOpenProjectGit: (Long) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GitLandingViewModel = viewModel()
 ) {
@@ -73,7 +74,8 @@ fun GitScreen(
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
             title = stringResource(R.string.git_title),
-            subtitle = stringResource(R.string.git_landing_subtitle)
+            subtitle = stringResource(R.string.git_landing_subtitle),
+            onBack = onBack
         )
 
         if (!permission.granted) {

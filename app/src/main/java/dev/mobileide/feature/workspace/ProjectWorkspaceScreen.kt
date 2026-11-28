@@ -1,4 +1,4 @@
-package dev.mobileide.feature.editor
+package dev.mobileide.feature.workspace
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -20,12 +20,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +40,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -47,18 +52,22 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.mobileide.MobileIdeApplication
 import dev.mobileide.R
 import dev.mobileide.core.ui.projectFileErrorMessage
 import dev.mobileide.domain.editor.EditorSnapshot
 import dev.mobileide.domain.editor.EditorTab
 import dev.mobileide.domain.editor.EditorTabStatus
+import dev.mobileide.domain.files.FileType
 import dev.mobileide.domain.lsp.LspDocumentSymbol
 import dev.mobileide.domain.lsp.LspServerState
+import dev.mobileide.domain.repository.ProjectFileEntry
 import dev.mobileide.domain.repository.ProjectFileError
+import dev.mobileide.feature.editor.EditorController
+import dev.mobileide.feature.editor.EditorViewModel
 import dev.mobileide.feature.editor.components.EditorExternalChangeDialog
 import dev.mobileide.feature.editor.components.EditorFindBar
 import dev.mobileide.feature.editor.components.EditorQuickBar
-import dev.mobileide.feature.editor.components.EditorTabBar
 import dev.mobileide.feature.editor.components.EditorTabLimitDialog
 import dev.mobileide.feature.editor.components.EditorTopBar
 import dev.mobileide.feature.editor.components.EditorUnsavedDialog
@@ -71,26 +80,44 @@ import dev.mobileide.feature.editor.components.toSoraLanguage
 import dev.mobileide.feature.editor.lsp.LspLanguage
 import dev.mobileide.feature.editor.model.EditorLspAction
 import dev.mobileide.feature.editor.model.EditorLspMenu
-import dev.mobileide.feature.editor.model.EditorUiState
 import dev.mobileide.feature.editor.model.SaveReport
+import dev.mobileide.feature.fileexplorer.FileExplorerViewModel
+import dev.mobileide.feature.fileexplorer.components.DeleteEntryDialog
+import dev.mobileide.feature.fileexplorer.components.EntryInfoDialog
+import dev.mobileide.feature.fileexplorer.components.EntryNameDialog
+import dev.mobileide.feature.fileexplorer.components.ProjectInfoDialog
+import dev.mobileide.feature.terminal.TerminalScreen
+import dev.mobileide.feature.workspace.components.FileTreePanel
+import dev.mobileide.feature.workspace.components.WorkspaceBottomBar
+import dev.mobileide.feature.workspace.components.WorkspaceMoreContent
+import dev.mobileide.feature.workspace.components.WorkspacePanel
+import dev.mobileide.feature.workspace.components.WorkspaceSearchPanel
+import dev.mobileide.feature.workspace.components.WorkspaceTabsContent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Multi-tab editor: a compact tab strip above one Sora view. Each tab keeps its
- * own Content (text, caret, undo) inside [EditorController]; the ViewModel owns
- * save/close policies and the session persistence.
+ * Project workspace: the editor fills the screen and every project tool is a
+ * panel or a sheet on top of it. Tabs live in a sheet opened from the file
+ * name, replacing the desktop-style horizontal tab strip on phone widths.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditorScreen(
+fun ProjectWorkspaceScreen(
     onBack: () -> Unit,
     onOpenBuild: () -> Unit,
     onOpenTerminal: () -> Unit,
+    onOpenGit: () -> Unit,
+    onOpenLspSettings: () -> Unit,
+    onOpenRuntimes: () -> Unit,
+    onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditorViewModel = viewModel()
+    viewModel: EditorViewModel = viewModel(),
+    filesViewModel: FileExplorerViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val filesState by filesViewModel.uiState.collectAsStateWithLifecycle()
     val controller = remember { EditorController() }
     val colorScheme = rememberEditorColorScheme()
     val scope = rememberCoroutineScope()
@@ -100,6 +127,11 @@ fun EditorScreen(
     var findQuery by remember { mutableStateOf("") }
     var cursorLine by remember { mutableIntStateOf(1) }
     var cursorColumn by remember { mutableIntStateOf(1) }
+    var panel by remember { mutableStateOf<WorkspacePanel?>(null) }
+    var showTabs by remember { mutableStateOf(false) }
+    var showProjectInfo by remember { mutableStateOf(false) }
+    var terminalOpen by remember { mutableStateOf(false) }
+    val panelSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val activeTab = uiState.activeTab
     val canEdit = activeTab != null && activeTab.status == EditorTabStatus.READY
@@ -111,6 +143,14 @@ fun EditorScreen(
     var lspPanel by remember { mutableStateOf<LspPanel?>(null) }
     val lspSyncHolder = remember { SnapshotJobHolder() }
 
+    val context = LocalContext.current
+    val appContainer = remember(context) {
+        (context.applicationContext as MobileIdeApplication).container
+    }
+    val settings by appContainer.appSettingsStore.settings.collectAsStateWithLifecycle()
+    val density = LocalDensity.current
+    val imeVisible = WindowInsets.ime.getBottom(density) > 0
+
     fun currentSnapshot(): EditorSnapshot = controller.snapshot()
 
     fun scheduleSnapshot() {
@@ -121,7 +161,18 @@ fun EditorScreen(
         }
     }
 
-    BackHandler { viewModel.requestExit(currentSnapshot()) }
+    fun closePanel() {
+        panel = null
+    }
+
+    BackHandler {
+        when {
+            showTabs -> showTabs = false
+            panel != null -> closePanel()
+            terminalOpen -> terminalOpen = false
+            else -> viewModel.requestExit(currentSnapshot())
+        }
+    }
 
     LaunchedEffect(uiState.exitRequested) {
         if (uiState.exitRequested) {
@@ -154,6 +205,23 @@ fun EditorScreen(
         onDispose { viewModel.closeLspProject() }
     }
 
+    LaunchedEffect(panel) {
+        when (panel) {
+            WorkspacePanel.FILES -> filesViewModel.ensureTreeRoot()
+            WorkspacePanel.SEARCH -> filesViewModel.startSearch()
+            else -> Unit
+        }
+    }
+
+    // A folder jump from the build artifact list opens the tree at that folder.
+    LaunchedEffect(Unit) {
+        val directory = filesViewModel.initialFolder()
+        if (directory.isNotBlank()) {
+            panel = WorkspacePanel.FILES
+            filesViewModel.expandTreeTo(directory)
+        }
+    }
+
     LaunchedEffect(document?.tabId, document?.revision) {
         document?.let {
             cursorLine = it.cursorLine + 1
@@ -181,6 +249,15 @@ fun EditorScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+
+    val createdFile = filesState.createdFile
+    LaunchedEffect(createdFile?.path) {
+        if (createdFile == null) return@LaunchedEffect
+        filesViewModel.consumeCreatedFile()
+        onShowMessage(context.getString(R.string.explorer_created_file, createdFile.name))
+    }
+
+    // ---- LSP -------------------------------------------------------------
 
     val hoverTitle = stringResource(R.string.lsp_panel_hover)
     val definitionsTitle = stringResource(R.string.lsp_panel_definitions)
@@ -299,6 +376,20 @@ fun EditorScreen(
         problemCount = diagnostics.size
     )
 
+    val openPaths = remember(uiState.tabs) { uiState.tabs.map { it.relativePath }.toSet() }
+    val dirtyPaths = remember(uiState.tabs) {
+        uiState.tabs.filter { it.isDirty }.map { it.relativePath }.toSet()
+    }
+
+    val openFile: (ProjectFileEntry) -> Unit = { entry ->
+        if (FileType.isProbablyBinary(entry.name)) {
+            onShowMessage(context.getString(R.string.explorer_binary_blocked, entry.name))
+        } else {
+            viewModel.openFileAt(entry.path, 0, 0)
+            closePanel()
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -322,31 +413,9 @@ fun EditorScreen(
             onBuildProject = onOpenBuild,
             onTerminal = onOpenTerminal,
             lspMenu = lspMenu,
-            onLspAction = { action -> handleLspAction(action) }
+            onLspAction = { action -> handleLspAction(action) },
+            onTitleClick = { showTabs = true }
         )
-
-        EditorTabBar(
-            tabs = uiState.tabs,
-            activeTabId = uiState.activeTabId,
-            onSelect = { tabId ->
-                viewModel.onDocumentTextChanged(controller.currentText())
-                viewModel.onTabSelected(tabId, currentSnapshot())
-            },
-            onClose = { tabId -> viewModel.requestCloseTab(tabId, currentSnapshot()) },
-            onCloseCurrent = {
-                uiState.activeTabId?.let { viewModel.requestCloseTab(it, currentSnapshot()) }
-            },
-            onCloseOthers = { viewModel.requestCloseOthers(currentSnapshot()) },
-            onCloseAll = { viewModel.requestCloseAll(currentSnapshot()) },
-            onSave = { viewModel.saveActive(currentSnapshot()) },
-            onSaveAll = { viewModel.saveAll(currentSnapshot()) }
-        )
-
-        if (uiState.tabs.isNotEmpty()) {
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-            )
-        }
 
         if (showFindBar && canEdit) {
             EditorFindBar(
@@ -374,7 +443,7 @@ fun EditorScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .weight(if (terminalOpen) 1.25f else 1f)
         ) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(
@@ -390,7 +459,7 @@ fun EditorScreen(
                     onBack = onBack
                 )
 
-                uiState.tabs.isEmpty() -> NoTabsState(onBack = onBack)
+                uiState.tabs.isEmpty() -> NoTabsState(onOpenFiles = { panel = WorkspacePanel.FILES })
 
                 else -> {
                     SoraCodeEditor(
@@ -410,6 +479,8 @@ fun EditorScreen(
                             cursorLine = line
                             cursorColumn = column
                         },
+                        textSizeSp = settings.editorFontSizeSp,
+                        lineNumbers = settings.editorLineNumbers,
                         wrapLanguage = { language, tabId ->
                             val path = uiState.tabs.firstOrNull { it.id == tabId }?.relativePath
                             if (path == null) {
@@ -459,6 +530,22 @@ fun EditorScreen(
             }
         }
 
+        if (terminalOpen) {
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                TerminalScreen(
+                    onBack = { terminalOpen = false },
+                    embedded = true
+                )
+            }
+        }
+
         uiState.saveError?.let { error ->
             SaveErrorBanner(
                 error = error,
@@ -471,10 +558,127 @@ fun EditorScreen(
             SaveReportBanner(report = report, onDismiss = viewModel::dismissSaveReport)
         }
 
-        if (canEdit) {
+        if (canEdit && !terminalOpen) {
             EditorQuickBar(controller = controller)
         }
+
+        if (!imeVisible) {
+            WorkspaceBottomBar(
+                activePanel = panel,
+                terminalOpen = terminalOpen,
+                onOpenPanel = { target ->
+                    panel = if (panel == target) null else target
+                },
+                onToggleTerminal = { terminalOpen = !terminalOpen }
+            )
+        }
     }
+
+    // ---- Panels ----------------------------------------------------------
+
+    if (panel != null) {
+        ModalBottomSheet(
+            onDismissRequest = { panel = null },
+            sheetState = panelSheetState
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+            ) {
+                when (panel) {
+                    WorkspacePanel.FILES -> FileTreePanel(
+                        state = filesState,
+                        activePath = activeTab?.relativePath,
+                        openPaths = openPaths,
+                        dirtyPaths = dirtyPaths,
+                        onToggleFolder = filesViewModel::toggleTreeFolder,
+                        onOpenFile = openFile,
+                        onRename = filesViewModel::openRenameDialog,
+                        onInfo = filesViewModel::showInfo,
+                        onDelete = filesViewModel::requestDelete,
+                        onCreateFile = { parent ->
+                            filesViewModel.openCreateDialog(createFolder = false, parentPath = parent)
+                        },
+                        onCreateFolder = { parent ->
+                            filesViewModel.openCreateDialog(createFolder = true, parentPath = parent)
+                        },
+                        onCollapseAll = filesViewModel::collapseTree,
+                        onRefresh = filesViewModel::refreshTree
+                    )
+
+                    WorkspacePanel.SEARCH -> WorkspaceSearchPanel(
+                        state = filesState,
+                        onQueryChange = filesViewModel::onSearchQueryChanged,
+                        onFilterSelected = filesViewModel::onSearchFilterSelected,
+                        onOpenEntry = { entry ->
+                            if (entry.isDirectory) {
+                                filesViewModel.expandTreeTo(entry.path)
+                                panel = WorkspacePanel.FILES
+                            } else {
+                                openFile(entry)
+                            }
+                        },
+                        onRetry = filesViewModel::retry
+                    )
+
+                    WorkspacePanel.MORE -> WorkspaceMoreContent(
+                        onBuild = {
+                            closePanel()
+                            onOpenBuild()
+                        },
+                        onGit = {
+                            closePanel()
+                            onOpenGit()
+                        },
+                        onTerminal = {
+                            closePanel()
+                            onOpenTerminal()
+                        },
+                        onLanguageServers = {
+                            closePanel()
+                            onOpenLspSettings()
+                        },
+                        onRuntimes = {
+                            closePanel()
+                            onOpenRuntimes()
+                        },
+                        onProjectInfo = {
+                            closePanel()
+                            showProjectInfo = true
+                        }
+                    )
+
+                    null -> Unit
+                }
+            }
+        }
+    }
+
+    if (showTabs) {
+        ModalBottomSheet(
+            onDismissRequest = { showTabs = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            WorkspaceTabsContent(
+                tabs = uiState.tabs,
+                activeTabId = uiState.activeTabId,
+                onSelect = { tabId ->
+                    viewModel.onDocumentTextChanged(controller.currentText())
+                    viewModel.onTabSelected(tabId, currentSnapshot())
+                    showTabs = false
+                },
+                onClose = { tabId ->
+                    viewModel.requestCloseTab(tabId, currentSnapshot())
+                },
+                onSaveAll = { viewModel.saveAll(currentSnapshot()) },
+                onCloseOthers = { viewModel.requestCloseOthers(currentSnapshot()) },
+                onCloseAll = { viewModel.requestCloseAll(currentSnapshot()) }
+            )
+        }
+    }
+
+    // ---- Dialogs ---------------------------------------------------------
 
     uiState.closeDialog?.let { dialog ->
         EditorUnsavedDialog(
@@ -498,9 +702,41 @@ fun EditorScreen(
         EditorTabLimitDialog(onDismiss = viewModel::dismissTabLimit)
     }
 
-    lspPanel?.let { panel ->
+    filesState.entryDialog?.let { dialog ->
+        val folder = dialog.parentPath?.takeIf { it.isNotBlank() }
+        EntryNameDialog(
+            dialog = dialog,
+            location = if (folder == null) "/" else "/$folder",
+            onNameChange = filesViewModel::onEntryNameChanged,
+            onConfirm = filesViewModel::submitEntryDialog,
+            onDismiss = filesViewModel::dismissEntryDialog
+        )
+    }
+
+    filesState.deleteRequest?.let { request ->
+        DeleteEntryDialog(
+            request = request,
+            onConfirm = filesViewModel::confirmDelete,
+            onDismiss = filesViewModel::dismissDelete
+        )
+    }
+
+    filesState.infoEntry?.let { entry ->
+        EntryInfoDialog(
+            entry = entry,
+            projectPath = filesState.project?.path,
+            onDismiss = filesViewModel::dismissInfo
+        )
+    }
+
+    val project = filesState.project
+    if (showProjectInfo && project != null) {
+        ProjectInfoDialog(project = project, onDismiss = { showProjectInfo = false })
+    }
+
+    lspPanel?.let { current ->
         LspPanelSheet(
-            panel = panel,
+            panel = current,
             onDismiss = { lspPanel = null },
             onNavigate = { path, line, column -> navigateTo(path, line, column) }
         )
@@ -529,7 +765,7 @@ private fun editorMeta(tab: EditorTab?, cursorLine: Int, cursorColumn: Int): Str
 }
 
 @Composable
-private fun NoTabsState(onBack: () -> Unit) {
+private fun NoTabsState(onOpenFiles: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -557,8 +793,8 @@ private fun NoTabsState(onBack: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onBack) {
-            Text(stringResource(R.string.editor_tabs_empty_action))
+        Button(onClick = onOpenFiles) {
+            Text(stringResource(R.string.workspace_files))
         }
     }
 }

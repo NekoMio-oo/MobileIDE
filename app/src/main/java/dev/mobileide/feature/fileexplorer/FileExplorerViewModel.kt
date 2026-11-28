@@ -268,6 +268,107 @@ class FileExplorerViewModel(
         loadDirectory(current.substringBeforeLast('/', ""))
     }
 
+    // ---- Tree view --------------------------------------------------------
+
+    /** Loads the project root if the tree was never opened. */
+    fun ensureTreeRoot() {
+        val state = _uiState.value
+        if (!state.storageGranted || state.project == null) return
+        if (state.treeChildren.containsKey("")) return
+        loadTreeFolder("")
+    }
+
+    /**
+     * Expands or collapses one folder. Children are fetched once and cached
+     * until a mutation invalidates the cache.
+     */
+    fun toggleTreeFolder(path: String) {
+        val state = _uiState.value
+        if (path in state.treeExpanded) {
+            _uiState.update { it.copy(treeExpanded = it.treeExpanded - path) }
+            return
+        }
+        _uiState.update { it.copy(treeExpanded = it.treeExpanded + path) }
+        if (!state.treeChildren.containsKey(path)) loadTreeFolder(path)
+    }
+
+    /** Expands every ancestor of [directory] and loads their children. */
+    fun expandTreeTo(directory: String) {
+        if (directory.isBlank()) {
+            ensureTreeRoot()
+            return
+        }
+        val segments = directory.split('/').filter { it.isNotBlank() }
+        if (segments.isEmpty()) {
+            ensureTreeRoot()
+            return
+        }
+        val ancestors = mutableListOf("")
+        var current = ""
+        segments.forEach { segment ->
+            current = if (current.isEmpty()) segment else "$current/$segment"
+            ancestors += current
+        }
+        _uiState.update { it.copy(treeExpanded = it.treeExpanded + ancestors) }
+        ancestors.forEach { path ->
+            if (!_uiState.value.treeChildren.containsKey(path)) loadTreeFolder(path)
+        }
+    }
+
+    fun loadTreeFolder(path: String) {
+        if (path in _uiState.value.treeLoading) return
+        _uiState.update {
+            it.copy(
+                treeLoading = it.treeLoading + path,
+                treeError = null,
+                treeErrorDetail = null
+            )
+        }
+        viewModelScope.launch {
+            val result = try {
+                repository.listProjectFiles(projectId, path)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                ListProjectFilesResult.Failure(ProjectFileError.IO, error.message)
+            }
+            when (result) {
+                is ListProjectFilesResult.Success -> _uiState.update { state ->
+                    state.copy(
+                        treeLoading = state.treeLoading - path,
+                        treeChildren = state.treeChildren + (path to result.entries)
+                    )
+                }
+
+                is ListProjectFilesResult.Failure -> _uiState.update { state ->
+                    state.copy(
+                        treeLoading = state.treeLoading - path,
+                        treeExpanded = state.treeExpanded - path,
+                        treeError = result.error,
+                        treeErrorDetail = result.detail
+                    )
+                }
+            }
+        }
+    }
+
+    /** Folder requested by the route (`dir` argument), if any. */
+    fun initialFolder(): String = initialDirectory
+
+    /** Collapses every folder but keeps the loaded children cached. */
+    fun collapseTree() {
+        _uiState.update { it.copy(treeExpanded = emptySet()) }
+    }
+
+    /** Reloads every folder the tree currently shows, keeping expansion. */
+    fun refreshTree() {
+        val state = _uiState.value
+        if (state.treeChildren.isEmpty()) return
+        val targets = state.treeChildren.keys + state.treeExpanded
+        _uiState.update { it.copy(treeChildren = emptyMap(), treeLoading = emptySet()) }
+        targets.distinct().forEach { loadTreeFolder(it) }
+    }
+
     fun refresh() {
         refresh(silent = false)
     }
@@ -391,12 +492,13 @@ class FileExplorerViewModel(
 
     // ---- Create / rename --------------------------------------------------
 
-    fun openCreateDialog(createFolder: Boolean) {
+    fun openCreateDialog(createFolder: Boolean, parentPath: String? = null) {
         _uiState.update {
             it.copy(
                 entryDialog = EntryDialogState(
                     mode = if (createFolder) EntryDialogMode.CREATE_FOLDER
-                    else EntryDialogMode.CREATE_FILE
+                    else EntryDialogMode.CREATE_FILE,
+                    parentPath = parentPath
                 )
             )
         }
@@ -460,7 +562,7 @@ class FileExplorerViewModel(
             when (dialog.mode) {
                 EntryDialogMode.CREATE_FILE,
                 EntryDialogMode.CREATE_FOLDER -> createEntry(
-                    directoryPath = state.currentPath,
+                    directoryPath = dialog.parentPath ?: state.currentPath,
                     name = normalized,
                     isDirectory = dialog.mode == EntryDialogMode.CREATE_FOLDER
                 )
@@ -657,6 +759,7 @@ class FileExplorerViewModel(
 
     private fun refreshAfterChange() {
         refreshGitStatus()
+        refreshTree()
         if (_uiState.value.isSearchMode) {
             scheduleSearch()
         } else {

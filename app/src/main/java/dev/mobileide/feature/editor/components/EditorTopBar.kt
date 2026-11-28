@@ -1,6 +1,7 @@
 package dev.mobileide.feature.editor.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,7 +55,8 @@ fun EditorTopBar(
     onTerminal: () -> Unit,
     lspMenu: EditorLspMenu,
     onLspAction: (EditorLspAction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onTitleClick: (() -> Unit)? = null
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -74,7 +76,16 @@ fun EditorTopBar(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 4.dp)
+                .then(
+                    if (onTitleClick == null) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(onClick = onTitleClick)
+                    }
+                )
+                .padding(horizontal = 4.dp, vertical = 2.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (isDirty) {
@@ -123,6 +134,14 @@ fun EditorTopBar(
                     }
                 )
             }
+        }
+
+        IconButton(onClick = onBuildProject) {
+            Icon(
+                painter = painterResource(R.drawable.ic_build),
+                contentDescription = stringResource(R.string.build_project_action),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Box {

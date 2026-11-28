@@ -71,7 +71,9 @@ import kotlinx.coroutines.flow.flowOf
 fun TerminalScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TerminalViewModel = viewModel()
+    viewModel: TerminalViewModel = viewModel(),
+    /** True when hosted inside the workspace panel: no back arrow, caller owns IME padding. */
+    embedded: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val active = uiState.activeSession
@@ -86,14 +88,18 @@ fun TerminalScreen(
     var isFocused by remember { mutableStateOf(false) }
     var inputView by remember { mutableStateOf<TerminalInputView?>(null) }
 
-    Column(modifier = modifier.fillMaxSize().imePadding()) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .then(if (embedded) Modifier else Modifier.imePadding())
+    ) {
         TerminalTopBar(
             title = uiState.projectName.ifBlank { stringResource(R.string.terminal_title) },
             subtitle = activeUi?.info?.let { info ->
                 "${environmentShort(info.environment)} · ${info.workingDirectory}"
             }.orEmpty(),
             hasSessions = uiState.sessions.isNotEmpty(),
-            onBack = onBack,
+            onBack = if (embedded) null else onBack,
             onNew = { showNewMenu = true },
             onMore = { showMoreMenu = true },
             newMenu = {
@@ -352,7 +358,7 @@ private fun TerminalTopBar(
     title: String,
     subtitle: String,
     hasSessions: Boolean,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onNew: () -> Unit,
     onMore: () -> Unit,
     newMenu: @Composable () -> Unit,
@@ -364,12 +370,16 @@ private fun TerminalTopBar(
             .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.action_back),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.action_back),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            Spacer(Modifier.width(8.dp))
         }
         Column(
             modifier = Modifier

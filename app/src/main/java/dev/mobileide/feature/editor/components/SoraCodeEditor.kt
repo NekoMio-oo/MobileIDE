@@ -35,7 +35,9 @@ fun SoraCodeEditor(
     onContentChanged: () -> Unit,
     onCursorChanged: (line: Int, column: Int) -> Unit,
     wrapLanguage: (EditorLanguage, String) -> Language,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textSizeSp: Float = EDITOR_TEXT_SIZE_SP,
+    lineNumbers: Boolean = true
 ) {
     val currentDocument by rememberUpdatedState(document)
     val currentOnContentChanged by rememberUpdatedState(onContentChanged)
@@ -48,9 +50,9 @@ fun SoraCodeEditor(
             CodeEditor(context).apply {
                 setTypefaceText(Typeface.MONOSPACE)
                 setTypefaceLineNumber(Typeface.MONOSPACE)
-                setTextSize(EDITOR_TEXT_SIZE_SP)
+                setTextSize(textSizeSp)
                 setTabWidth(EDITOR_TAB_WIDTH)
-                setLineNumberEnabled(true)
+                setLineNumberEnabled(lineNumbers)
                 setHighlightCurrentLine(true)
                 setHighlightCurrentBlock(true)
                 setWordwrap(false)
@@ -84,6 +86,8 @@ fun SoraCodeEditor(
         },
         update = { editor ->
             editor.setColorScheme(colorScheme)
+            editor.setTextSize(textSizeSp)
+            editor.setLineNumberEnabled(lineNumbers)
             currentDocument?.let { doc ->
                 controller.renderTab(
                     tabId = doc.tabId,

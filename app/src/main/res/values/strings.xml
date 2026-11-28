@@ -725,4 +725,29 @@
     <string name="lsp_action_symbols">Outline</string>
     <string name="lsp_action_format">Format document</string>
     <string name="lsp_action_problems">Problems (%1$d)</string>
+
+    <!-- Project workspace -->
+    <string name="workspace_files">Files</string>
+    <string name="workspace_search">Search</string>
+    <string name="workspace_terminal">Terminal</string>
+    <string name="workspace_more">More</string>
+    <string name="workspace_files_title">Project files</string>
+    <string name="workspace_files_collapse_all">Collapse all</string>
+    <string name="workspace_search_title">Search files</string>
+    <string name="workspace_tabs_title">Open files</string>
+    <string name="workspace_tabs_count">%1$d open</string>
+    <string name="workspace_more_title">Project tools</string>
+    <string name="workspace_more_lsp">Language servers</string>
+
+    <!-- Home / project list -->
+    <string name="home_search_hint">Search projects</string>
+    <string name="home_all_projects_title">All projects</string>
+    <string name="project_menu_git">Git</string>
+    <string name="settings_editor">Editor</string>
+    <string name="settings_editor_font_size">Font size</string>
+    <string name="settings_editor_font_size_value">%1$.1f sp</string>
+    <string name="settings_editor_line_numbers">Line numbers</string>
+    <string name="settings_enabled">On</string>
+    <string name="settings_disabled">Off</string>
+    <string name="settings_toolchain">Toolchain</string>
 </resources>

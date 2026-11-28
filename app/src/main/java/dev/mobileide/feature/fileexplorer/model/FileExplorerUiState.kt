@@ -19,6 +19,8 @@ data class EntryDialogState(
     val mode: EntryDialogMode,
     val name: String = "",
     val target: ProjectFileEntry? = null,
+    /** Folder the new entry is created in; null means the browsed directory. */
+    val parentPath: String? = null,
     val nameError: EntryNameError? = null,
     val failure: EntryFailure? = null,
     val failureDetail: String? = null,
@@ -78,7 +80,18 @@ data class FileExplorerUiState(
     val entryDialog: EntryDialogState? = null,
     val deleteRequest: DeleteRequestState? = null,
     val infoEntry: ProjectFileEntry? = null,
-    val createdFile: ProjectFileEntry? = null
+    val createdFile: ProjectFileEntry? = null,
+
+    /**
+     * Tree view used by the project workspace panel. Keys are project-relative
+     * folder paths; `""` is the project root. Children are loaded on demand so
+     * opening a project never walks the whole tree.
+     */
+    val treeChildren: Map<String, List<ProjectFileEntry>> = emptyMap(),
+    val treeExpanded: Set<String> = emptySet(),
+    val treeLoading: Set<String> = emptySet(),
+    val treeError: ProjectFileError? = null,
+    val treeErrorDetail: String? = null
 ) {
     val canGoUp: Boolean
         get() = currentPath.isNotBlank()

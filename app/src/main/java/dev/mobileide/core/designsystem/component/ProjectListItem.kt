@@ -50,6 +50,7 @@ fun ProjectListItem(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     onCopyPath: (() -> Unit)? = null,
+    onGit: (() -> Unit)? = null,
     onRename: (() -> Unit)? = null,
     onDeleteFiles: (() -> Unit)? = null,
     onRelink: (() -> Unit)? = null
@@ -166,6 +167,15 @@ fun ProjectListItem(
                         onClick = {
                             menuExpanded = false
                             onRename()
+                        }
+                    )
+                }
+                if (onGit != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.project_menu_git), style = MaterialTheme.typography.bodyMedium) },
+                        onClick = {
+                            menuExpanded = false
+                            onGit()
                         }
                     )
                 }

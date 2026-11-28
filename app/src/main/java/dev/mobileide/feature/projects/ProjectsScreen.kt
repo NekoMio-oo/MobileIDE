@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 fun ProjectsScreen(
     onShowMessage: (String) -> Unit,
     onOpenWorkspace: (Long) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProjectsViewModel = viewModel()
 ) {
@@ -173,7 +174,8 @@ fun ProjectsScreen(
                 R.plurals.projects_count,
                 uiState.visibleProjects.size,
                 uiState.visibleProjects.size
-            )
+            ),
+            onBack = onBack
         )
 
         if (!permission.granted) {

@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ import dev.mobileide.R
 import dev.mobileide.core.designsystem.component.ScreenHeader
 import dev.mobileide.core.designsystem.theme.MobileIdeDimens
 import dev.mobileide.core.designsystem.theme.MobileIdeSpacing
+import dev.mobileide.core.settings.AppSettings
 import dev.mobileide.core.settings.AppTheme
 import dev.mobileide.core.ui.rememberStoragePermissionState
 
@@ -49,6 +51,7 @@ import dev.mobileide.core.ui.rememberStoragePermissionState
 fun SettingsScreen(
     onOpenRuntimes: () -> Unit,
     onOpenLsp: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -63,7 +66,8 @@ fun SettingsScreen(
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
             title = stringResource(R.string.settings_title),
-            subtitle = stringResource(R.string.settings_description)
+            subtitle = stringResource(R.string.settings_description),
+            onBack = onBack
         )
 
         Column(
@@ -87,7 +91,78 @@ fun SettingsScreen(
                 onClick = { showThemeDialog = true }
             )
 
-            Spacer(Modifier.height(MobileIdeSpacing.lg))
+            Spacer(Modifier.height(MobileIdeSpacing.xl))
+
+            Text(
+                text = stringResource(R.string.settings_editor),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(MobileIdeSpacing.sm))
+
+            SettingsStepper(
+                title = stringResource(R.string.settings_editor_font_size),
+                value = stringResource(
+                    R.string.settings_editor_font_size_value,
+                    settings.editorFontSizeSp
+                ),
+                onDecrease = {
+                    container.appSettingsStore.setEditorFontSize(
+                        settings.editorFontSizeSp - FONT_SIZE_STEP_SP
+                    )
+                },
+                onIncrease = {
+                    container.appSettingsStore.setEditorFontSize(
+                        settings.editorFontSizeSp + FONT_SIZE_STEP_SP
+                    )
+                },
+                decreaseEnabled = settings.editorFontSizeSp > AppSettings.MIN_EDITOR_FONT_SIZE_SP,
+                increaseEnabled = settings.editorFontSizeSp < AppSettings.MAX_EDITOR_FONT_SIZE_SP
+            )
+
+            Spacer(Modifier.height(MobileIdeSpacing.sm))
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_editor_line_numbers),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (settings.editorLineNumbers) {
+                                stringResource(R.string.settings_enabled)
+                            } else {
+                                stringResource(R.string.settings_disabled)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = settings.editorLineNumbers,
+                        onCheckedChange = { container.appSettingsStore.setEditorLineNumbers(it) }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(MobileIdeSpacing.xl))
+
+            Text(
+                text = stringResource(R.string.settings_toolchain),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(MobileIdeSpacing.sm))
 
             SettingsEntry(
                 title = stringResource(R.string.settings_runtimes),
@@ -188,6 +263,47 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsStepper(
+    title: String,
+    value: String,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
+    decreaseEnabled: Boolean,
+    increaseEnabled: Boolean
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(onClick = onDecrease, enabled = decreaseEnabled) {
+                Text(text = "\u2212", style = MaterialTheme.typography.titleMedium)
+            }
+            TextButton(onClick = onIncrease, enabled = increaseEnabled) {
+                Text(text = "+", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+@Composable
 private fun SettingsEntry(
     title: String,
     subtitle: String,
@@ -278,3 +394,5 @@ private fun themeLabel(theme: AppTheme): String = stringResource(
         AppTheme.DARK -> R.string.settings_theme_dark
     }
 )
+
+private const val FONT_SIZE_STEP_SP = 0.5f
